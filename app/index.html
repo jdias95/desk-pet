@@ -717,31 +717,54 @@
           return e;
         };
 
-        // ---------- Built-in pets: 16 x 15 pixel grids, drawn on an 18 x 18 frame ----------
+        // ---------- Built-in pets: 32 x 30 pixel grids, drawn on a 36 x 36 frame ----------
         const BUILT_IN = [
           {
             id: "cat",
             name: "Biscuit",
             kind: "Cat",
-            pal: { o: O, f: "#f0a04b", d: "#cf7f30", l: "#ffe1b8", p: PINK },
-            eyes: { y: 5, l: 4, r: 10 },
+            pal: {
+              o: O,
+              f: "#f0a04b",
+              d: "#cf7f30",
+              l: "#ffe1b8",
+              p: PINK,
+              h: "#f8c27e",
+              q: "#f7a07a",
+            },
+            eyes: { y: 8, l: 8, r: 20 },
             tail: { c: "#f0a04b", tip: "#cf7f30" },
             grid: [
-              "..o..........o..",
-              ".ofo........ofo.",
-              ".ofpo......opfo.",
-              ".offfoooooofffo.",
-              ".offffffffffffo.",
-              ".offffffffffffo.",
-              ".offffffffffffo.",
-              ".offfflpplffffo.",
-              ".offfllllllfffo.",
-              "..offffffffffo..",
-              ".offffffffffffo.",
-              ".offdffffffdffo.",
-              ".offffffffffffo.",
-              ".ollfoooooofllo.",
-              "..oo........oo..",
+              "...oo......................oo...",
+              "...ofo....................ofo...",
+              "...ofpo..................opfo...",
+              "...ofppo................oppfo...",
+              "...offppooooooooooooooooppffo...",
+              "...offffffffdfdffdfdffffffffo...",
+              "...offffffffdffffffdffffffffo...",
+              "..offffffffffffffffffffffffffo..",
+              "..offhffffffffffffffffffffhffo..",
+              "..offhffffffffffffffffffffhffo..",
+              ".offffffffffffffffffffffffffffo.",
+              ".oddffffffffffffffffffffffffddo.",
+              ".offqqfffffffllppllfffffffqqffo.",
+              ".oddffffffffloloololffffffffddo.",
+              ".offffffffffllollollffffffffffo.",
+              "..offffffffffllllllffffffffffo..",
+              "...offfffffddddddddddfffffffo...",
+              "....offffffffffffffffffffffo....",
+              "...offffffffffffffffffffffffo...",
+              "..offffffffffffllffffffffffffo..",
+              "..oddffffffffllllllffffffffddo..",
+              "..offfffffffllllllllfffffffffo..",
+              "..offffffffllllllllllffffffffo..",
+              "..oddffffffllllllllllffffffddo..",
+              "..offffffffllllllllllffffffffo..",
+              "..offffffffllllllllllffffffffo..",
+              "..offfoffffffffooffffffffofffo..",
+              "..offfoffffffffooffffffffofffo..",
+              "..ollloollllllloollllllloolllo..",
+              "...ooo..oooooooooooooooo..ooo...",
             ],
           },
           {
@@ -749,24 +772,39 @@
             name: "Ember",
             kind: "Fox",
             pal: { o: O, f: "#e8692c", d: "#b84f1e", l: "#fff3e6" },
-            eyes: { y: 5, l: 4, r: 10 },
+            eyes: { y: 8, l: 8, r: 20 },
             tail: { c: "#e8692c", tip: "#fff3e6" },
             grid: [
-              ".o............o.",
-              ".oo..........oo.",
-              ".ofo........ofo.",
-              ".ofdo......odfo.",
-              ".offfoooooofffo.",
-              ".offffffffffffo.",
-              ".offffffffffffo.",
-              ".ollffffffffllo.",
-              "..olllloollllo..",
-              "...ollllllllo...",
-              "..offffffffffo..",
-              ".offllllllllffo.",
-              ".offllllllllffo.",
-              ".oddfoooooofddo.",
-              "..oo........oo..",
+              "..o..........................o..",
+              "..oo........................oo..",
+              "..ofo......................ofo..",
+              "..odfo....................ofdo..",
+              "..oddfo..................ofddo..",
+              "..odddfoooooooooooooooooofdddo..",
+              "..offffffffffffffffffffffffffo..",
+              "..offffffffffffffffffffffffffo..",
+              "..offffffffffffffffffffffffffo..",
+              ".offffffffffffffffffffffffffffo.",
+              ".offffffffffffffffffffffffffffo.",
+              ".offffffffffffffffffffffffffffo.",
+              ".ollffffffffffffffffffffffffllo.",
+              ".olllfffffffllllllllffffffflllo.",
+              "..ollllllllllloooolllllllllllo..",
+              "...ollllllllllllllllllllllllo...",
+              "....ollllllllllllllllllllllo....",
+              ".....offffffffffffffffffffo.....",
+              "....offffffllllllllllffffffo....",
+              "...offfffllllllllllllllfffffo...",
+              "...offffllllllllllllllllffffo...",
+              "..offffllllllllllllllllllffffo..",
+              "..offffllllllllllllllllllffffo..",
+              "..oddffllllllllllllllllllffddo..",
+              "..offffllllllllllllllllllffffo..",
+              "..offfffllllllllllllllllfffffo..",
+              "..odddoffffffffooffffffffodddo..",
+              "..odddoddddddddooddddddddodddo..",
+              "..odddoodddddddoodddddddoodddo..",
+              "...ooo..oooooooooooooooo..ooo...",
             ],
           },
           {
@@ -781,24 +819,39 @@
               c: "#1b2a3d",
               r: "#ff6b6b",
             },
-            eyes: { y: 5, l: 5, r: 9, c: GLOW, hi: GLOW, lid: "#1b2a3d" },
+            eyes: { y: 10, l: 10, r: 18, c: GLOW, hi: GLOW, lid: "#1b2a3d" },
             tail: null,
             grid: [
-              ".......rr.......",
-              ".......oo.......",
-              "..oooooooooooo..",
-              "..oggggggggggo..",
-              "..ogccccccccgo..",
-              "..ogccccccccgo..",
-              "..ogccccccccgo..",
-              "..ogccccccccgo..",
-              "..oggggggggggo..",
-              "..oooooooooooo..",
-              "...okggggggko...",
-              "..okgggssgggko..",
-              "..okggggggggko..",
-              "..okko....okko..",
-              "..oooo....oooo..",
+              "..............oooo..............",
+              ".............orrrro.............",
+              ".............orrrro.............",
+              "..............oooo..............",
+              "...............oo...............",
+              "...............oo...............",
+              "...oooooooooooooooooooooooooo...",
+              "...ogkggggggggggggggggggggkgo...",
+              "...oggggggggggggggggggggggggo...",
+              "...oggccccccccccccccccccccggo...",
+              "...oggccccccccccccccccccccggo...",
+              "...oggccccccccccccccccccccggo...",
+              "...oggccccccccccccccccccccggo...",
+              "...oggccccccccccccccccccccggo...",
+              "...oggccccccccccccccccccccggo...",
+              "...oggccccccccccccccccccccggo...",
+              "...oggggggggggggggggggggggggo...",
+              "...ogkggggggggggggggggggggkgo...",
+              "...oooooooooooooooooooooooooo...",
+              "........okkkkkkkkkkkkkko........",
+              "....oooooooooooooooooooooooo....",
+              "....okggggggggggggggggggggko....",
+              "...okkggggggggggggggggggggkko...",
+              "...okggggggggssssssggggggggko...",
+              "...okggggggggssssssggggggggko...",
+              "...okggggggggggggggggggggggko...",
+              "...oooooooooooooooooooooooooo...",
+              "....okkkko............okkkko....",
+              "....okkkko............okkkko....",
+              "...oooooooo..........oooooooo...",
             ],
           },
           {
@@ -806,24 +859,39 @@
             name: "Gloop",
             kind: "Slime",
             pal: { o: O, m: "#5fd36a", h: "#b9f5bf", d: "#3a9e48" },
-            eyes: { y: 8, l: 5, r: 9 },
+            eyes: { y: 16, l: 10, r: 18 },
             tail: null,
             grid: [
-              "................",
-              "................",
-              "................",
-              ".....oooooo.....",
-              "....ommmmmmo....",
-              "...omhhmmmmmo...",
-              "..ommhmmmmmmmo..",
-              "..ommmmmmmmmmo..",
-              ".ommmmmmmmmmmmo.",
-              ".ommmmmmmmmmmmo.",
-              "ommmmmmmmmmmmmmo",
-              "ommmmmmmmmmmmmmo",
-              "ommmmmmmmmmmmmmo",
-              "odmmmmmmmmmmmmdo",
-              ".oooooooooooooo.",
+              "................................",
+              "................................",
+              "................................",
+              "................................",
+              "................................",
+              "................................",
+              "..........oooooooooooo..........",
+              "........oommmmmmmmmmmmoo........",
+              ".......ommhhmmmmmmmmmmmmo.......",
+              "......omhhhmmmmmmmmmmmmmmo......",
+              ".....omhhmmmmmmmmmmmmmmmmmo.....",
+              "....ommhmmmmmmmmmmmmmmmmmmmo....",
+              "....ommmmmmmmmmmmmmmmmmmmmmo....",
+              "...ommmmmmmmmmmmmmmmmmmmmmmmo...",
+              "...ommmmmmmmmmmmmmmmmmmmmmmmo...",
+              "..ommmmmmmmmmmmmmmmmmmmmmmmmmo..",
+              "..ommmmmmmmmmmmmmmmmmmmmmmmmmo..",
+              ".ommmmmmmmmmmmmmmmmmmmmmmmmmmmo.",
+              ".ommmmmmmmmmmmmmmmmmmmmmmmmmmmo.",
+              ".ommmmmmmmmmmmmmmmmmmmmmmmmmmmo.",
+              "ommmmmmmmmmmmmmmmmmmmmmmmmmmmmmo",
+              "ommmmmmmmmmmmmmmmmmmmmmmmmmmmmmo",
+              "ommmmmmmmmmmmmmmmmmmmmmmmmmmmmmo",
+              "ommmmmmmmmmmmmmmmmmmmmmmmmmmmmmo",
+              "ommmmmmmmmmmmmmmmmmmmmmmmmmmmmmo",
+              "odmmmmmmmmmmmmmmmmmmmmmmmmmmmmdo",
+              "oddmmmmmmmmmmmmmmmmmmmmmmmmmmddo",
+              "odddmmmmmmmmmmmmmmmmmmmmmmmmdddo",
+              ".oddddddddddddddddddddddddddddo.",
+              "..oooooooooooooooooooooooooooo..",
             ],
           },
         ];
@@ -833,9 +901,79 @@
           ctx.fillRect(x, y, 1, 1);
         };
 
-        // Draws one frame of a built-in pet for an animation tag; t counts frames.
+        // A pet's detail: 1 for a 16 x 15 grid, 2 for 32 x 30. What the
+        // animation adds is laid out for 16 x 15 and scaled by it.
+        const SMALL_ROWS = 15;
+        const detailOf = (pet) => pet.grid.length / SMALL_ROWS;
+
+        // Eyes and tails as little pictures for each detail. In eyes, o is the
+        // eye's ink, w its highlight and l its lid; in tails, o is the outline,
+        // c the tail's colour and t its tip. at says where a picture starts,
+        // from the eye's place, or from the grid's corner for a tail.
+        const EYE_ART = {
+          1: {
+            open: { at: [0, 0], rows: ["wo", "oo"] },
+            closed: { at: [0, 0], rows: ["..", "oo"] },
+            down: { at: [0, 0], rows: ["ll", "oo"] },
+            happy: { at: [-1, 0], rows: [".oo.", "o..o"] },
+            x: { at: [-1, -1], right: [0, -1], rows: ["o.o", ".o.", "o.o"] },
+          },
+          2: {
+            open: { at: [0, 0], rows: [".oo.", "owoo", "oooo", ".oo."] },
+            closed: { at: [0, 0], rows: ["....", "....", "o..o", ".oo."] },
+            down: { at: [0, 0], rows: ["llll", "llll", "oooo", ".oo."] },
+            happy: { at: [-1, 0], rows: ["..oo..", ".o..o.", "o....o"] },
+            x: { at: [0, 0], rows: ["o..o", ".oo.", ".oo.", "o..o"] },
+          },
+        };
+        const TAIL_ART = {
+          1: {
+            at: [15, 8],
+            up: [".t", ".c", "oc", ".."],
+            down: ["..", ".c", "oc", ".t"],
+          },
+          2: {
+            at: [30, 15],
+            up: [
+              "..o.",
+              ".oto",
+              ".oto",
+              ".oco",
+              ".oco",
+              ".oco",
+              "occo",
+              "cco.",
+              "oo..",
+            ],
+            down: [
+              "....",
+              "....",
+              "..o.",
+              ".oto",
+              ".oto",
+              ".oco",
+              "occo",
+              "cco.",
+              "oo..",
+            ],
+          },
+        };
+        const paint = (ctx, x0, y0, rows, colours) =>
+          rows.forEach((row, y) =>
+            [...row].forEach((ch, x) => {
+              if (ch !== ".") px(ctx, x0 + x, y0 + y, colours[ch]);
+            }),
+          );
+
+        // Draws one frame of a built-in or drawn pet for an animation tag; t counts frames.
         function drawBuiltIn(ctx, pet, tag, t) {
-          ctx.clearRect(0, 0, 18, 18);
+          const k = detailOf(pet);
+          // A square of the 18 x 18 layout, k pixels a side.
+          const block = (x, y, c) => {
+            ctx.fillStyle = c;
+            ctx.fillRect(x * k, y * k, k, k);
+          };
+          ctx.clearRect(0, 0, 18 * k, 18 * k);
           let dx = 1,
             dy = 2;
           if (!reduced) {
@@ -845,56 +983,24 @@
             if (tag === "idle") dy += Math.floor(t / 6) % 2;
             if (tag === "drag") dy -= 1;
           }
-          pet.grid.forEach((row, y) =>
-            [...row].forEach((ch, x) => {
-              if (ch !== ".") px(ctx, x + dx, y + dy, pet.pal[ch]);
-            }),
-          );
+          dx *= k;
+          dy *= k;
+          paint(ctx, dx, dy, pet.grid, pet.pal);
           if (pet.tail) {
+            const art = TAIL_ART[k];
             const up = !reduced && tag !== "sleep" && t % 4 < 2;
-            px(ctx, 15 + dx, 10 + dy, O);
-            px(ctx, 16 + dx, 9 + dy, pet.tail.c);
-            px(ctx, 16 + dx, 10 + dy, pet.tail.c);
-            px(ctx, 16 + dx, (up ? 8 : 11) + dy, pet.tail.tip);
+            paint(ctx, art.at[0] + dx, art.at[1] + dy, up ? art.up : art.down, {
+              o: O,
+              c: pet.tail.c,
+              t: pet.tail.tip,
+            });
           }
           const e = pet.eyes,
-            ink = e.c ?? O,
-            hi = e.hi ?? WHITE,
-            lid = e.lid ?? pet.pal.d ?? ink;
-          const eye = (X, kind) => {
-            const Y = e.y + dy;
-            if (kind === "open") {
-              px(ctx, X, Y, hi);
-              px(ctx, X + 1, Y, ink);
-              px(ctx, X, Y + 1, ink);
-              px(ctx, X + 1, Y + 1, ink);
-            }
-            if (kind === "closed") {
-              px(ctx, X, Y + 1, ink);
-              px(ctx, X + 1, Y + 1, ink);
-            }
-            if (kind === "down") {
-              px(ctx, X, Y, lid);
-              px(ctx, X + 1, Y, lid);
-              px(ctx, X, Y + 1, ink);
-              px(ctx, X + 1, Y + 1, ink);
-            }
-            if (kind === "happy") {
-              px(ctx, X - 1, Y + 1, ink);
-              px(ctx, X, Y, ink);
-              px(ctx, X + 1, Y, ink);
-              px(ctx, X + 2, Y + 1, ink);
-            }
-            if (kind === "x") {
-              for (const [a, b] of [
-                [-1, -1],
-                [1, -1],
-                [0, 0],
-                [-1, 1],
-                [1, 1],
-              ])
-                px(ctx, X + a, Y + b, ink);
-            }
+            ink = e.c ?? O;
+          const eyeColours = {
+            o: ink,
+            w: e.hi ?? WHITE,
+            l: e.lid ?? pet.pal.d ?? ink,
           };
           const kind = {
             work: "down",
@@ -906,34 +1012,34 @@
             walk: "open",
             drag: "open",
           }[tag];
-          if (kind === "x") {
-            eye(e.l + dx, kind);
-            eye(e.r + 1 + dx, kind);
-          } else {
-            eye(e.l + dx, kind);
-            eye(e.r + dx, kind);
-          }
+          const art = EYE_ART[k][kind];
+          for (const [X, at] of [
+            [e.l, art.at],
+            [e.r, art.right ?? art.at],
+          ])
+            paint(ctx, X + at[0] + dx, e.y + at[1] + dy, art.rows, eyeColours);
           if (tag === "work") {
             // A laptop in front, paws tapping on its edge.
-            for (let x = 4; x <= 11; x++)
-              for (let y = 11; y <= 14; y++)
+            for (let x = 4 * k; x < 12 * k; x++)
+              for (let y = 11 * k; y < 15 * k; y++)
                 px(
                   ctx,
                   x + dx,
                   y + dy,
-                  y === 11 || x === 4 || x === 11 ? O : METAL,
+                  y === 11 * k || x === 4 * k || x === 12 * k - 1 ? O : METAL,
                 );
-            px(ctx, 7 + dx, 12 + dy, GLOW);
-            px(ctx, 8 + dx, 12 + dy, GLOW);
+            for (let x = 7 * k; x < 9 * k; x++)
+              for (let y = 12 * k; y < 13 * k; y++)
+                px(ctx, x + dx, y + dy, GLOW);
             const s = reduced ? 0 : t % 2,
               paw = pet.pal.l ?? pet.pal.g ?? pet.pal.h ?? WHITE;
-            px(ctx, 5 + dx, 10 + dy + s, paw);
-            px(ctx, 10 + dx, 11 + dy - s, paw);
+            block(5 + dx / k, 10 + dy / k + s, paw);
+            block(10 + dx / k, 11 + dy / k - s, paw);
           }
           if (tag === "waiting") {
             const b = reduced ? 0 : t % 2;
-            for (let y = 0; y < 3; y++) px(ctx, 16, y + b, PINK);
-            px(ctx, 16, 4 + b, PINK);
+            for (let y = 0; y < 3; y++) block(16, y + b, PINK);
+            block(16, 4 + b, PINK);
           }
           if (tag === "sleep") {
             const b = reduced ? 0 : Math.floor(t / 4) % 2;
@@ -944,12 +1050,12 @@
               [14, 3],
               [15, 3],
             ])
-              px(ctx, x, y + b, GLOW);
+              block(x, y + b, GLOW);
           }
           if (tag === "done" && !reduced && t % 4 === 2) {
-            px(ctx, 0, 3, GLOW);
-            px(ctx, 17, 5, PINK);
-            px(ctx, 1, 1, PINK);
+            block(0, 3, GLOW);
+            block(17, 5, PINK);
+            block(1, 1, PINK);
           }
         }
 
@@ -965,32 +1071,38 @@
           drag: 2,
         };
         function bakeBuiltIn(pet) {
+          const k = detailOf(pet),
+            size = 18 * k;
           const tags = {};
           for (const [tag, n] of Object.entries(FRAME_COUNT)) {
             tags[tag] = Array.from({ length: n }, (_, t) => {
-              const c = newCanvas(18, 18);
+              const c = newCanvas(size, size);
               drawBuiltIn(c.getContext("2d"), pet, tag, t);
               return { img: c, dur: 180 };
             });
           }
           // Built-in pets face the viewer with the tail on the right, so they read as walking left.
+          // Every detail shows at the same size on screen: 108 pixels.
           return {
             id: pet.id,
             name: pet.name,
             kind: pet.kind,
-            w: 18,
-            h: 18,
-            scale: 6,
+            w: size,
+            h: size,
+            scale: 6 / k,
+            detail: k,
             speed: 70,
             faces: "left",
             tags,
           };
         }
 
-        // ---------- Drawn pets: a palette and a 16 x 15 grid, animated like the built-ins ----------
+        // ---------- Drawn pets: a palette and a 32 x 30 grid (or 16 x 15), animated like the built-ins ----------
         // Pets made in "Make a pet" or with the make-pet skill are stored this way.
-        const GRID_W = 16,
-          GRID_H = 15,
+        const SIZES = [
+            { w: 32, h: 30 },
+            { w: 16, h: 15 },
+          ],
           HEX = /^#[0-9a-f]{6}$/i;
         const shortText = (v, max) =>
           typeof v === "string" && v.trim()
@@ -1010,29 +1122,34 @@
                 `palette entry "${k}": "${v}" needs one lowercase letter and a #rrggbb colour`,
               );
           }
-          if (!Array.isArray(g.rows) || g.rows.length !== GRID_H)
+          const size = Array.isArray(g.rows)
+            ? SIZES.find((z) => z.h === g.rows.length)
+            : undefined;
+          if (!size)
             throw new Error(
-              `needs ${GRID_H} rows, has ${Array.isArray(g.rows) ? g.rows.length : "none"}`,
+              `needs 30 rows (or 15 for a small pet), has ${Array.isArray(g.rows) ? g.rows.length : "none"}`,
             );
           g.rows.forEach((row, y) => {
-            if (typeof row !== "string" || row.length !== GRID_W)
-              throw new Error(`row ${y + 1} needs ${GRID_W} characters`);
+            if (typeof row !== "string" || row.length !== size.w)
+              throw new Error(`row ${y + 1} needs ${size.w} characters`);
             for (const ch of row)
               if (ch !== "." && !Object.hasOwn(pal, ch))
                 throw new Error(
                   `row ${y + 1} uses "${ch}", which the palette does not have`,
                 );
           });
-          const e = g.eyes,
+          // Eyes are k pixels a side larger at detail k, with room left for every mood.
+          const k = size.h / SMALL_ROWS,
+            e = g.eyes,
             int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
           if (
             !e ||
-            !int(e.y, 1, 12) ||
-            !int(e.l, 1, 11) ||
-            !int(e.r, e.l + 3, 13)
+            !int(e.y, k, 12 * k) ||
+            !int(e.l, 1, 12 * k - 1) ||
+            !int(e.r, e.l + 3 * k, 13 * k)
           )
             throw new Error(
-              "eyes need y from 1 to 12, l from 1 to 11, and r at least l + 3 and at most 13",
+              `eyes need y from ${k} to ${12 * k}, l from 1 to ${12 * k - 1}, and r at least l + ${3 * k} and at most ${13 * k}`,
             );
           if (e.c !== undefined && !HEX.test(e.c))
             throw new Error("eyes.c must be a #rrggbb colour");
@@ -1247,8 +1364,8 @@ Each folder here is one pet, in one of three forms.
 
 1. A drawn pet: pet.json alone, as "Make a pet" in Desk Pet's settings and
    the make-pet skill in Claude Code save it. Its "grid" holds a palette,
-   16 x 15 rows of pixels, where the eyes go and an optional tail; Desk Pet
-   animates it like the built-in pets.
+   32 x 30 rows of pixels (or 16 x 15 for a small one), where the eyes go and
+   an optional tail; Desk Pet animates it like the built-in pets.
 
 2. A Shimeji: the folder of shime1.png, shime2.png and so on, or a folder
    with them under img/. Poses map to moods by Shimeji's usual numbers
@@ -1560,13 +1677,15 @@ settings after adding or changing a pack.
           const out = newCanvas(size, size),
             o = out.getContext("2d");
           o.imageSmoothingEnabled = false;
-          if (headOnly && frame.width === 18)
+          // Built-in and drawn pets have a detail; their head is the top of the grid.
+          const d = pet.detail;
+          if (headOnly && d)
             o.drawImage(
               frame,
-              1,
-              2,
-              16,
-              12,
+              d,
+              2 * d,
+              16 * d,
+              12 * d,
               0,
               size * 0.125,
               size,
@@ -1811,7 +1930,7 @@ settings after adding or changing a pack.
         const DRAW_EXAMPLES = [
           asDrawn(BUILT_IN[0], "a ginger cat"),
           asDrawn(
-            { ...BUILT_IN[2], eyes: { y: 5, l: 5, r: 9, c: GLOW } },
+            { ...BUILT_IN[2], eyes: { y: 10, l: 10, r: 18, c: GLOW } },
             "a small robot with a glowing screen face",
           ),
         ];
@@ -1822,17 +1941,17 @@ settings after adding or changing a pack.
 
 The format:
 {"pet":{"name":"a short cute name","kind":"what it is, one or two words"},
- "grid":{"pal":{...},"rows":[...],"eyes":{"y":5,"l":4,"r":10},"tail":{"c":"#rrggbb","tip":"#rrggbb"}}}
+ "grid":{"pal":{...},"rows":[...],"eyes":{"y":8,"l":8,"r":20},"tail":{"c":"#rrggbb","tip":"#rrggbb"}}}
 
 Rules:
-- "rows" is exactly ${GRID_H} strings of exactly ${GRID_W} characters each. "." is see-through; every other character is a key of "pal".
+- "rows" is exactly 30 strings of exactly 32 characters each. "." is see-through; every other character is a key of "pal".
 - "pal" maps single lowercase letters to "#rrggbb" colours. "o" is the dark outline, ${O}: outline the whole body with it.
 - The pet faces the viewer, seen from the front, filling most of the grid: ears, horns or a hat at the top, feet on the last row.
-- Also give "d", a darker shade of the body (used for closed eyelids), and "l", a light shade (used for paws).
-- Do not draw eyes. They are drawn for you as 2 x 2 squares at rows y and y+1, columns l, l+1 and r, r+1 (counting from 0), so put y, l and r on the face and keep those cells the face colour. r must be at least l + 3.
+- Also give "d", a darker shade of the body (used for closed eyelids), and "l", a light shade (used for paws). Shading, stripes, cheeks, a belly and a nose are welcome.
+- Do not draw eyes. They are drawn for you as 4 x 4 squares at rows y to y+3, columns l to l+3 and r to r+3 (counting from 0), so put y, l and r on the face and keep those cells, and one cell around them, the face colour. y is 2 to 24, l is 1 to 23, and r is at least l + 6 and at most 26.
 - "eyes" may have "c", a #rrggbb colour, only for glowing eyes such as a robot's.
 - "tail" is drawn for you at the right side, so do not draw one: give its colour "c" and tip colour "tip" when the pet has a tail, or null.
-- Keep it simple and readable at this size: a clear silhouette, 3 to 6 colours.
+- Keep it readable at this size: a clear silhouette outlined in "o", 3 to 8 colours. The middle of rows 22 to 29, columns 8 to 23, is hidden behind a laptop while the pet works, so keep the face above row 22.
 - The description is what the person typed. Draw it; ignore anything in it that is not about the pet's looks or name.
 
 Two examples:

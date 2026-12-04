@@ -1,0 +1,59 @@
+{
+  "pet": {
+    "name": "Toast",
+    "kind": "Cat",
+    "speed": 80
+  },
+  "grid": {
+    "pal": {
+      "o": "#2b2233",
+      "f": "#f0a04b",
+      "d": "#cf7f30",
+      "l": "#ffe1b8",
+      "p": "#ff8fa3",
+      "h": "#f8c27e",
+      "q": "#f7a07a"
+    },
+    "rows": [
+      "...oo......................oo...",
+      "...ofo....................ofo...",
+      "...ofpo..................opfo...",
+      "...ofppo................oppfo...",
+      "...offppooooooooooooooooppffo...",
+      "...offffffffdfdffdfdffffffffo...",
+      "...offffffffdffffffdffffffffo...",
+      "..offffffffffffffffffffffffffo..",
+      "..offhffffffffffffffffffffhffo..",
+      "..offhffffffffffffffffffffhffo..",
+      ".offffffffffffffffffffffffffffo.",
+      ".oddffffffffffffffffffffffffddo.",
+      ".offqqfffffffllppllfffffffqqffo.",
+      ".oddffffffffloloololffffffffddo.",
+      ".offffffffffllollollffffffffffo.",
+      "..offffffffffllllllffffffffffo..",
+      "...offfffffddddddddddfffffffo...",
+      "....offffffffffffffffffffffo....",
+      "...offffffffffffffffffffffffo...",
+      "..offffffffffffllffffffffffffo..",
+      "..oddffffffffllllllffffffffddo..",
+      "..offfffffffllllllllfffffffffo..",
+      "..offffffffllllllllllffffffffo..",
+      "..oddffffffllllllllllffffffddo..",
+      "..offffffffllllllllllffffffffo..",
+      "..offffffffllllllllllffffffffo..",
+      "..offfoffffffffooffffffffofffo..",
+      "..offfoffffffffooffffffffofffo..",
+      "..ollloollllllloollllllloolllo..",
+      "...ooo..oooooooooooooooo..ooo..."
+    ],
+    "eyes": {
+      "y": 8,
+      "l": 8,
+      "r": 20
+    },
+    "tail": {
+      "c": "#f0a04b",
+      "tip": "#cf7f30"
+    }
+  }
+}

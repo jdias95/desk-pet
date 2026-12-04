@@ -14,7 +14,10 @@ const CHECKER = fileURLToPath(
 );
 const fixture = (name) =>
   fileURLToPath(new URL(`fixtures/${name}`, import.meta.url));
-const good = JSON.parse(readFileSync(fixture("good.json"), "utf8"));
+const read = (name) => JSON.parse(readFileSync(fixture(name), "utf8"));
+// good.json is a small pet, 16 x 15; large.json is 32 x 30.
+const good = read("good.json"),
+  large = read("large.json");
 
 const appAccepts = (grid) => {
   try {
@@ -24,42 +27,71 @@ const appAccepts = (grid) => {
     return false;
   }
 };
-const withGrid = (over) => ({ ...good, grid: { ...good.grid, ...over } });
 
-// One rule broken at a time, each against both checks.
-const BROKEN = {
-  "no grid": { pet: good.pet },
-  "an upper-case palette key": withGrid({
-    pal: { ...good.grid.pal, F: "#000000" },
-  }),
-  "a colour name": withGrid({ pal: { ...good.grid.pal, f: "orange" } }),
-  "too few rows": withGrid({ rows: good.grid.rows.slice(1) }),
-  "a short row": withGrid({
-    rows: good.grid.rows.map((r, i) => (i === 2 ? r.slice(1) : r)),
-  }),
-  "a letter not in the palette": withGrid({
-    rows: good.grid.rows.map((r, i) => (i === 4 ? r.replace("f", "q") : r)),
-  }),
-  "no eyes": withGrid({ eyes: undefined }),
-  "eyes too low": withGrid({ eyes: { y: 13, l: 4, r: 10 } }),
-  "eyes too close": withGrid({ eyes: { y: 5, l: 4, r: 6 } }),
-  "right eye off the face": withGrid({ eyes: { y: 5, l: 4, r: 14 } }),
-  "a bad glow colour": withGrid({ eyes: { ...good.grid.eyes, c: "blue" } }),
-  "a tail without a tip": withGrid({ tail: { c: "#ffffff" } }),
+// One rule broken at a time, each against both checks; k is the pet's detail.
+const broken = (pet, k) => {
+  const withGrid = (over) => ({ ...pet, grid: { ...pet.grid, ...over } });
+  const { y, l } = pet.grid.eyes;
+  return {
+    "no grid": { pet: pet.pet },
+    "an upper-case palette key": withGrid({
+      pal: { ...pet.grid.pal, F: "#000000" },
+    }),
+    "a colour name": withGrid({ pal: { ...pet.grid.pal, f: "orange" } }),
+    "too few rows": withGrid({ rows: pet.grid.rows.slice(1) }),
+    "a short row": withGrid({
+      rows: pet.grid.rows.map((r, i) => (i === 2 ? r.slice(1) : r)),
+    }),
+    "a letter not in the palette": withGrid({
+      rows: pet.grid.rows.map((r, i) => (i === 4 ? r.replace("f", "z") : r)),
+    }),
+    "no eyes": withGrid({ eyes: undefined }),
+    "eyes too high": withGrid({ eyes: { y: k - 1, l, r: l + 3 * k } }),
+    "eyes too low": withGrid({ eyes: { y: 12 * k + 1, l, r: l + 3 * k } }),
+    "eyes too close": withGrid({ eyes: { y, l, r: l + 3 * k - 1 } }),
+    "right eye off the face": withGrid({ eyes: { y, l, r: 13 * k + 1 } }),
+    "a bad glow colour": withGrid({ eyes: { ...pet.grid.eyes, c: "blue" } }),
+    "a tail without a tip": withGrid({ tail: { c: "#ffffff" } }),
+  };
 };
 
 describe("the make-pet checker", () => {
-  it("passes a good pet, as the app does", () => {
-    assert.deepEqual(problemsOf(good), []);
-    assert.ok(appAccepts(good.grid));
-  });
-
-  for (const [rule, spec] of Object.entries(BROKEN)) {
-    it(`refuses ${rule}, as the app does`, () => {
-      assert.notDeepEqual(problemsOf(spec), [], "the checker passed it");
-      assert.equal(appAccepts(spec.grid), false, "the app loaded it");
+  for (const [size, pet, k] of [
+    ["32 x 30", large, 2],
+    ["16 x 15", good, 1],
+  ]) {
+    it(`passes a good ${size} pet, as the app does`, () => {
+      assert.deepEqual(problemsOf(pet), []);
+      assert.ok(appAccepts(pet.grid));
     });
+
+    it(`passes ${size} eyes at the edges of their limits, as the app does`, () => {
+      for (const eyes of [
+        { y: k, l: 1, r: 1 + 3 * k },
+        { y: 12 * k, l: 10 * k, r: 13 * k },
+      ]) {
+        const spec = { ...pet, grid: { ...pet.grid, eyes } };
+        assert.deepEqual(problemsOf(spec), [], JSON.stringify(eyes));
+        assert.ok(appAccepts(spec.grid), JSON.stringify(eyes));
+      }
+    });
+
+    for (const [rule, spec] of Object.entries(broken(pet, k))) {
+      it(`refuses ${rule} in a ${size} pet, as the app does`, () => {
+        assert.notDeepEqual(problemsOf(spec), [], "the checker passed it");
+        assert.equal(appAccepts(spec.grid), false, "the app loaded it");
+      });
+    }
   }
+
+  it("refuses rows of one size in the count of the other, as the app does", () => {
+    const spec = {
+      ...good,
+      grid: { ...good.grid, rows: [...good.grid.rows, ...good.grid.rows] },
+    };
+    assert.match(problemsOf(spec).join(), /row 1 needs 32 characters/);
+    assert.throws(() => api.checkGrid(spec.grid), /row 1 needs 32 characters/);
+  });
 
   it("also checks the name and speed the app would quietly replace", () => {
     assert.match(

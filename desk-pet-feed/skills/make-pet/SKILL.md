@@ -24,20 +24,21 @@ Ask what the pet is in one short message, unless they already said: what kind of
       "l": "#dfe7ff",
       "y": "#f6c445"
     },
-    "rows": ["15 strings", "of 16 characters each"],
-    "eyes": { "y": 5, "l": 4, "r": 10 },
+    "rows": ["30 strings", "of 32 characters each"],
+    "eyes": { "y": 8, "l": 8, "r": 20 },
     "tail": null
   }
 }
 ```
 
-- `rows` is exactly 15 strings of exactly 16 characters. `.` is see-through; every other character must be a key of `pal`.
+- `rows` is exactly 30 strings of exactly 32 characters. `.` is see-through; every other character must be a key of `pal`.
 - `pal` maps single lowercase letters to `#rrggbb` colours. `o` is the dark outline, `#2b2233`: outline the whole body with it. Give `d`, a darker body shade (closed eyelids), and `l`, a light shade (paws on the laptop).
-- The pet faces the viewer from the front and fills most of the grid: ears, horns or a hat in the top rows, feet on the last row. Keep it to 3 to 6 colours and a clear silhouette; it shows at 6 screen pixels per grid pixel.
-- Don't draw eyes. Desk Pet draws them as 2 x 2 squares at rows `y` and `y+1`, columns `l`, `l+1` and `r`, `r+1`, counting from 0. Put them on the face and keep those cells the face colour. `y` is 1 to 12, `l` 1 to 11, and `r` at least `l + 3` and at most 13. Add `"c": "#rrggbb"` to `eyes` only for glowing eyes, such as a robot's.
+- The pet faces the viewer from the front and fills most of the grid: ears, horns or a hat in the top rows, feet on the last row. Keep a clear silhouette and 3 to 8 colours; there is room for shading, stripes, cheeks, a belly and a nose. It shows at 3 screen pixels per grid pixel. A symmetric pet is easiest to draw as the left 16 characters of each row, mirrored for the right.
+- Don't draw eyes. Desk Pet draws them as 4 x 4 squares at rows `y` to `y+3`, columns `l` to `l+3` and `r` to `r+3`, counting from 0. Put them on the face and keep those cells, and one cell around them, the face colour. `y` is 2 to 24, `l` 1 to 23, and `r` at least `l + 6` and at most 26. Add `"c": "#rrggbb"` to `eyes` only for glowing eyes, such as a robot's.
 - Don't draw a tail. For a pet with one, give `"tail": { "c": "#rrggbb", "tip": "#rrggbb" }` and Desk Pet wags it on the right side; otherwise `null`.
-- While working, Desk Pet puts a laptop over rows 11 to 14, columns 4 to 11, so the lower body can stay simple.
+- While working, Desk Pet puts a laptop over rows 22 to 29, columns 8 to 23, so keep the face above row 22.
 - `speed` (10 to 300, pixels a second) is optional: a snail is slow, a puppy is quick.
+- Pets drawn earlier at 16 x 15 still load, with eyes 2 x 2 and every limit halved. Draw new pets at 32 x 30; to change an old one, redraw it at 32 x 30.
 
 ## 3. Check it
 

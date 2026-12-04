@@ -4,8 +4,11 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-const W = 16,
-  H = 15,
+// A pet is 32 x 30, or 16 x 15 for a small one; its detail k is 2 or 1.
+const SIZES = [
+    { w: 32, h: 30 },
+    { w: 16, h: 15 },
+  ],
   HEX = /^#[0-9a-f]{6}$/i,
   OUTLINE = "#2b2233";
 
@@ -23,10 +26,14 @@ export function problemsOf(spec) {
         `palette entry "${k}": "${v}" needs one lowercase letter and a #rrggbb colour`,
       );
   }
-  if (!Array.isArray(g.rows) || g.rows.length !== H)
+  const size = Array.isArray(g.rows)
+    ? SIZES.find((z) => z.h === g.rows.length)
+    : undefined;
+  if (!size)
     out.push(
-      `needs ${H} rows, has ${Array.isArray(g.rows) ? g.rows.length : "none"}`,
+      `needs 30 rows (or 15 for a small pet), has ${Array.isArray(g.rows) ? g.rows.length : "none"}`,
     );
+  const W = size?.w ?? 32;
   for (const [y, row] of (Array.isArray(g.rows) ? g.rows : []).entries()) {
     if (typeof row !== "string" || row.length !== W) {
       out.push(
@@ -42,16 +49,17 @@ export function problemsOf(spec) {
         `row ${y + 1} uses ${unknown.map((c) => `"${c}"`).join(", ")}, not in the palette`,
       );
   }
-  const e = g.eyes,
+  const k = (size?.h ?? 30) / 15,
+    e = g.eyes,
     int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
   if (
     !e ||
-    !int(e.y, 1, 12) ||
-    !int(e.l, 1, 11) ||
-    !int(e.r, (e.l ?? 0) + 3, 13)
+    !int(e.y, k, 12 * k) ||
+    !int(e.l, 1, 12 * k - 1) ||
+    !int(e.r, (e.l ?? 0) + 3 * k, 13 * k)
   )
     out.push(
-      "eyes need y from 1 to 12, l from 1 to 11, and r at least l + 3 and at most 13",
+      `eyes need y from ${k} to ${12 * k}, l from 1 to ${12 * k - 1}, and r at least l + ${3 * k} and at most ${13 * k}`,
     );
   if (e?.c !== undefined && !HEX.test(e.c))
     out.push("eyes.c must be a #rrggbb colour");
@@ -69,12 +77,14 @@ export function problemsOf(spec) {
 
 function preview(g) {
   const rows = g.rows.map((r) => [...r]);
-  const { y, l, r } = g.eyes;
-  for (const x of [l, l + 1, r, r + 1])
-    for (const yy of [y, y + 1])
-      if (rows[yy]?.[x] !== undefined) rows[yy][x] = "@";
+  const k = g.rows.length / 15,
+    { y, l, r } = g.eyes;
+  for (let i = 0; i < 2 * k; i++)
+    for (let j = 0; j < 2 * k; j++)
+      for (const x of [l + i, r + i])
+        if (rows[y + j]?.[x] !== undefined) rows[y + j][x] = "@";
   const lines = rows.map((r) => r.join(""));
-  if (g.tail) lines[9] += "  ~ tail";
+  if (g.tail) lines[9 * k] += "  ~ tail";
   return lines.join("\n");
 }
 

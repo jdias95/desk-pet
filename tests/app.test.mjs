@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, it, mock } from "node:test";
 import { loadPage, memoryFs } from "./page.mjs";
 
@@ -17,21 +18,21 @@ const session = (over = {}) => ({
 });
 
 describe("built-in pets", () => {
-  it("are 15 rows of 16 pixels in colours their palette has", () => {
+  it("are 30 rows of 32 pixels that pass the drawn-pet check", () => {
     for (const p of api.BUILT_IN) {
-      assert.equal(p.grid.length, 15, p.id);
+      assert.equal(p.grid.length, 30, p.id);
       assert.ok(
-        p.grid.every((r) => r.length === 16),
+        p.grid.every((r) => r.length === 32),
         p.id,
       );
-      assert.deepEqual(
-        [...new Set(p.grid.join("").replace(/\./g, ""))].filter(
-          (ch) => !(ch in p.pal),
-        ),
-        [],
-        p.id,
-      );
+      assert.doesNotThrow(() => api.checkGrid({ ...p, rows: p.grid }), p.id);
     }
+  });
+
+  it("draw on a 36 x 36 frame shown at 108 pixels", () => {
+    const pet = api.bakeBuiltIn(api.BUILT_IN[0]);
+    assert.deepEqual([pet.w, pet.h, pet.scale, pet.detail], [36, 36, 3, 2]);
+    assert.equal(pet.tags.idle[0].img.width, 36);
   });
 
   it("have frames for every mood", () => {
@@ -129,6 +130,19 @@ describe("packs", () => {
     assert.equal(pet.tags.work.length, 4);
   });
 
+  it("load a small 16 x 15 drawn pet at the same size on screen", async () => {
+    const small = readFileSync(
+      new URL("fixtures/good.json", import.meta.url),
+      "utf8",
+    );
+    const pet = await api.loadPack(
+      pack({ [`${PACKS}/toast/pet.json`]: small }),
+      "toast",
+    );
+    assert.deepEqual([pet.w, pet.h, pet.scale, pet.detail], [18, 18, 6, 1]);
+    assert.equal(pet.tags.work.length, 4);
+  });
+
   it("refuse a drawn pet with a colour its palette lacks", async () => {
     const rows = cat.grid.rows.map((r, i) =>
       i === 3 ? r.replace("f", "z") : r,
@@ -185,7 +199,10 @@ describe("making a pet", () => {
     const made = await api.drawPet(sample, "an owl <b>");
     assert.equal(made.pet.name, "Hoot");
     assert.equal(asked.length, 2);
-    assert.match(asked[1].at(-1).content, /That breaks a rule: needs 15 rows/);
+    assert.match(
+      asked[1].at(-1).content,
+      /That breaks a rule: needs 30 rows \(or 15 for a small pet\)/,
+    );
     assert.ok(
       asked[0][0].content.includes("‹b>"),
       "the description cannot close its tag",
@@ -215,7 +232,7 @@ describe("making a pet", () => {
     const saved = JSON.parse(files.get(`${PACKS}/hoot-2/pet.json`));
     assert.deepEqual(saved.pet, { name: "Hoot", kind: "Owl" });
     assert.deepEqual(Object.keys(saved.grid), ["pal", "rows", "eyes", "tail"]);
-    assert.deepEqual(saved.grid.eyes, { y: 5, l: 4, r: 10, c: "#9fe8ff" });
+    assert.deepEqual(saved.grid.eyes, { y: 8, l: 8, r: 20, c: "#9fe8ff" });
   });
 
   it("makes folder names from any name", () => {
