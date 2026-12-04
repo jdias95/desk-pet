@@ -4,3 +4,4 @@ types/claude-code.d.ts
 desk-pet-feed/.claude-plugin/types/
 *.log
 .DS_Store
+sheet.png

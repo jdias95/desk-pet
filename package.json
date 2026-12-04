@@ -8,7 +8,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "sheet": "node tools/sheet.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -47,6 +47,14 @@ claude plugin test desk-pet-feed
 
 The first runs the app's tests; the second runs the mod's, in Claude Code's own test kit.
 
+## Seeing the pets
+
+```
+npm run sheet -- [pet.json ...]
+```
+
+Draws every mood of the built-in pets, and of any drawn-pet files named, into `sheet.png`: a quick look at a pet without opening the app.
+
 ## Formatting
 
 Prettier formats every file with its default style. Run `npm install` once, then:

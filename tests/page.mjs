@@ -8,6 +8,7 @@ const PAGE = new URL("../app/index.html", import.meta.url);
 const EXPOSED = [
   "BUILT_IN",
   "bakeBuiltIn",
+  "drawBuiltIn",
   "checkGrid",
   "loadPack",
   "roster",
@@ -26,8 +27,7 @@ const EXPOSED = [
   "statusLine",
 ];
 
-const script = () => {
-  const html = readFileSync(PAGE, "utf8");
+const script = (html) => {
   const body = html
     .match(/<script type="module">([\s\S]*?)<\/script>/)[1]
     .trim();
@@ -41,10 +41,13 @@ export const settle = async (rounds = 10) => {
 
 // desktop: the API claude.use('desktop') resolves, or null for the page in a browser.
 // storage: localStorage's starting values, without the "deskpet." prefix.
+// html: another copy of the page, such as an older version; expose: what to hand back from it.
 export async function loadPage({
   desktop = null,
   sample = null,
   storage = {},
+  html = readFileSync(PAGE, "utf8"),
+  expose = EXPOSED,
 } = {}) {
   const els = {},
     handlers = {},
@@ -143,7 +146,7 @@ export async function loadPage({
 
   const run = new Function(
     ...Object.keys(sandbox),
-    `${script()}\nreturn { ${EXPOSED.join(", ")} };`,
+    `${script(html)}\nreturn { ${expose.join(", ")} };`,
   );
   const api = run(...Object.values(sandbox));
   await settle();
