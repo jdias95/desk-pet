@@ -1,0 +1,24 @@
+{
+  "pet": { "name": "" },
+  "grid": {
+    "pal": { "O": "red" },
+    "rows": [
+      "..o..........o..",
+      ".oqo........ofo.",
+      ".ofpo......opfo.x",
+      ".oqffoooooofffo.",
+      ".oqfffffffffffo.",
+      ".oqfffffffffffo.",
+      ".oqfffffffffffo.",
+      ".oqffflpplffffo.",
+      ".oqffllllllfffo.",
+      "..oqfffffffffo..",
+      ".oqfffffffffffo.",
+      ".oqfdffffffdffo.",
+      ".oqfffffffffffo.",
+      ".ollqoooooofllo."
+    ],
+    "eyes": { "y": 5, "l": 9, "r": 10 },
+    "tail": { "c": "x" }
+  }
+}

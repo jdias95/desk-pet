@@ -1,0 +1,16 @@
+{
+  // Type-checks the mod against Claude Code's mod API, kept in types/ so the
+  // editor and `npm run typecheck` need nothing outside this folder.
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["es2023"],
+    "types": [],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["types/claude-code.d.ts", "desk-pet-feed/**/*.ts"]
+}

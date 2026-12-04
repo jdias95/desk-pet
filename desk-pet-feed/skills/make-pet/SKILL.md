@@ -1,0 +1,56 @@
+---
+name: make-pet
+description: Make a new Desk Pet with the person. Talks through what the pet looks like, draws it as pixel art in Desk Pet's drawn-pet format, checks it, and saves it to ~/.claude/pets/packs so the floating Desk Pet app can use it. Use when the person asks to make, create, draw or design a desk pet, or to change one they made.
+---
+
+# Make a Desk Pet
+
+Desk Pet is a pixel pet that floats on the desktop and shows what Claude Code is doing. Each pet is a folder in `~/.claude/pets/packs/<folder>/` (the person's home folder, `%USERPROFILE%` on Windows). A pet you make is one file there, `pet.json`. Desk Pet animates it in every mood by itself: idle, walking, working at a laptop, waiting, done, error, asleep and held.
+
+## 1. Talk about the pet
+
+Ask what the pet is in one short message, unless they already said: what kind of creature or thing, its main colours, one or two features that make it theirs (a scarf, a horn, spots), and a name. Offer a guess for anything they leave open, and draw it when they are happy; don't make it a questionnaire.
+
+## 2. Draw it
+
+```json
+{
+  "pet": { "name": "Hoot", "kind": "Owl", "speed": 70 },
+  "grid": {
+    "pal": {
+      "o": "#2b2233",
+      "f": "#5b7fd6",
+      "d": "#3e5aa8",
+      "l": "#dfe7ff",
+      "y": "#f6c445"
+    },
+    "rows": ["15 strings", "of 16 characters each"],
+    "eyes": { "y": 5, "l": 4, "r": 10 },
+    "tail": null
+  }
+}
+```
+
+- `rows` is exactly 15 strings of exactly 16 characters. `.` is see-through; every other character must be a key of `pal`.
+- `pal` maps single lowercase letters to `#rrggbb` colours. `o` is the dark outline, `#2b2233`: outline the whole body with it. Give `d`, a darker body shade (closed eyelids), and `l`, a light shade (paws on the laptop).
+- The pet faces the viewer from the front and fills most of the grid: ears, horns or a hat in the top rows, feet on the last row. Keep it to 3 to 6 colours and a clear silhouette; it shows at 6 screen pixels per grid pixel.
+- Don't draw eyes. Desk Pet draws them as 2 x 2 squares at rows `y` and `y+1`, columns `l`, `l+1` and `r`, `r+1`, counting from 0. Put them on the face and keep those cells the face colour. `y` is 1 to 12, `l` 1 to 11, and `r` at least `l + 3` and at most 13. Add `"c": "#rrggbb"` to `eyes` only for glowing eyes, such as a robot's.
+- Don't draw a tail. For a pet with one, give `"tail": { "c": "#rrggbb", "tip": "#rrggbb" }` and Desk Pet wags it on the right side; otherwise `null`.
+- While working, Desk Pet puts a laptop over rows 11 to 14, columns 4 to 11, so the lower body can stay simple.
+- `speed` (10 to 300, pixels a second) is optional: a snail is slow, a puppy is quick.
+
+## 3. Check it
+
+Write the file to a scratch location first, then run the checker that sits next to this skill file, in this skill's base directory:
+
+```
+node "<this skill's base directory>/check-pet.mjs" <path to pet.json>
+```
+
+It prints the pet as text with its eyes in place, or each rule the file breaks. Fix what it reports and check again. Show the person the preview and adjust until they like it.
+
+## 4. Save it
+
+Save the checked file as `~/.claude/pets/packs/<folder>/pet.json`, the folder being the name in lowercase with dashes (`hoot`, `sir-pounce`). Don't overwrite a folder that exists unless they asked to change that pet: pick `hoot-2` instead.
+
+Then tell them how to see it: in Desk Pet's settings window (right-click the pet, then Settings), press **Reload pets** and pick it under Pets. If the pet is floating, it uses the new pet after Desk Pet is opened again.

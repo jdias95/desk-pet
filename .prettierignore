@@ -1,0 +1,5 @@
+# Written by Claude Code when it loads the mod for development.
+desk-pet-feed/.claude-plugin/types/
+# Copied from Claude Code as it is.
+types/claude-code.d.ts
+package-lock.json

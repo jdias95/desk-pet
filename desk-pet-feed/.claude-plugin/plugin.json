@@ -1,0 +1,9 @@
+{
+  "name": "desk-pet-feed",
+  "version": "0.3.0",
+  "description": "Tells a floating desktop pet what Claude Code is doing, through a small status file per session, and makes new pets with the make-pet skill",
+  "author": { "name": "Josh Dias" },
+  "homepage": "https://github.com/jdias95/desk-pet",
+  "repository": "https://github.com/jdias95/desk-pet",
+  "license": "MIT"
+}

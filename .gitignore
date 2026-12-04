@@ -1,0 +1,6 @@
+node_modules/
+# Claude Code's mod types: written by Claude Code, or copied from it (types/README.md).
+types/claude-code.d.ts
+desk-pet-feed/.claude-plugin/types/
+*.log
+.DS_Store

@@ -1,0 +1,6 @@
+{
+  "name": "desk-pet",
+  "description": "A floating desktop pet that shows what Claude Code is doing",
+  "owner": { "name": "Josh Dias" },
+  "plugins": [{ "name": "desk-pet-feed", "source": "./desk-pet-feed" }]
+}

@@ -1,0 +1,31 @@
+{
+  "pet": { "name": "Toast", "kind": "Cat", "speed": 80 },
+  "grid": {
+    "pal": {
+      "o": "#2b2233",
+      "f": "#f0a04b",
+      "d": "#cf7f30",
+      "l": "#ffe1b8",
+      "p": "#ff8fa3"
+    },
+    "rows": [
+      "..o..........o..",
+      ".ofo........ofo.",
+      ".ofpo......opfo.",
+      ".offfoooooofffo.",
+      ".offffffffffffo.",
+      ".offffffffffffo.",
+      ".offffffffffffo.",
+      ".offfflpplffffo.",
+      ".offfllllllfffo.",
+      "..offffffffffo..",
+      ".offffffffffffo.",
+      ".offdffffffdffo.",
+      ".offffffffffffo.",
+      ".ollfoooooofllo.",
+      "..oo........oo.."
+    ],
+    "eyes": { "y": 5, "l": 4, "r": 10 },
+    "tail": { "c": "#f0a04b", "tip": "#cf7f30" }
+  }
+}
