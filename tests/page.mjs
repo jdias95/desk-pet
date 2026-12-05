@@ -1,6 +1,7 @@
 // Runs Desk Pet's page script in Node with small stand-ins for the DOM and the
 // desktop API, and hands back the script's own functions for the tests.
 import { readFileSync } from "node:fs";
+import { compileFunction } from "node:vm";
 
 const PAGE = new URL("../app/index.html", import.meta.url);
 
@@ -29,12 +30,26 @@ const EXPOSED = [
   "statusLine",
 ];
 
+// The page with everything but its script blanked out, so each character of the
+// script keeps its place in the file and coverage lines up with app/index.html.
 const script = (html) => {
-  const body = html
-    .match(/<script type="module">([\s\S]*?)<\/script>/)[1]
-    .trim();
-  // The script is one block, so its names stay out of the global scope; open it up.
-  return body.replace(/^\{/, "").replace(/\}$/, "");
+  const tag = '<script type="module">';
+  const start = html.indexOf(tag) + tag.length;
+  const end = html.indexOf("</script>", start);
+  const blank = (text) => text.replace(/[^\n]/g, " ");
+  const body = html.slice(start, end);
+  // The script is one block, so its names stay out of the global scope; open it
+  // up by blanking its outer braces.
+  const open = body.indexOf("{"),
+    close = body.lastIndexOf("}");
+  return (
+    blank(html.slice(0, start)) +
+    body.slice(0, open) +
+    " " +
+    body.slice(open + 1, close) +
+    " " +
+    body.slice(close + 1)
+  );
 };
 
 export const settle = async (rounds = 10) => {
@@ -146,9 +161,11 @@ export async function loadPage({
         name === "desktop" ? desktop : name === "sample" ? sample : null,
     };
 
-  const run = new Function(
-    ...Object.keys(sandbox),
-    `${script(html)}\nreturn { ${expose.join(", ")} };`,
+  // compileFunction, unlike new Function, puts nothing before the body, and
+  // sourceURL names the page, so coverage tools can map the script to it.
+  const run = compileFunction(
+    `${script(html)}\nreturn { ${expose.join(", ")} };\n//# sourceURL=${PAGE.href}`,
+    Object.keys(sandbox),
   );
   const api = run(...Object.values(sandbox));
   await settle();
