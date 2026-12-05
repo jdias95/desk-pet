@@ -16,6 +16,7 @@ const EXPOSED = [
   "views",
   "renderPets",
   "drawPet",
+  "firstJson",
   "DRAW_EXAMPLES",
   "slugOf",
   "savePet",

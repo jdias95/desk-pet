@@ -308,6 +308,46 @@ describe("making a pet", () => {
     assert.doesNotMatch(plain[0].talk[0].content, /attached picture/);
   });
 
+  it("mends a missing or extra comma in the drawing's JSON", () => {
+    assert.deepEqual(
+      api.firstJson(
+        'Here: {"rows":["..oo" "oo..", "o..o",],"eyes":{"y":8,},"tail":null "arms":false}',
+      ),
+      {
+        rows: ["..oo", "oo..", "o..o"],
+        eyes: { y: 8 },
+        tail: null,
+        arms: false,
+      },
+    );
+  });
+
+  it("quotes where the JSON breaks, so Claude can find it", () => {
+    assert.throws(
+      () => api.firstJson('{"rows":["..oo","..o"o..","o..o"]}'),
+      /breaks where ⟦HERE⟧ marks it: \{"rows":\["\.\.oo","\.\.o"⟦HERE⟧o\.\.","o\.\.o"\]\}/,
+    );
+  });
+
+  it("mends rows a few dots short or long, lined up with their neighbours", async () => {
+    const spec = JSON.parse(good);
+    const rows = cat.grid.rows;
+    spec.grid.rows = rows.map((r, i) =>
+      i === 10 ? r.slice(1) : i === 16 ? `${r}..` : i === 20 ? `..${r}` : r,
+    );
+    const made = await api.drawPet(
+      async () => ({ text: JSON.stringify(spec) }),
+      "an owl",
+    );
+    assert.deepEqual(made.spec.grid.rows, rows);
+
+    spec.grid.rows = rows.map((r, i) => (i === 5 ? r.slice(6) : r));
+    await assert.rejects(
+      api.drawPet(async () => ({ text: JSON.stringify(spec) }), "an owl"),
+      /row 6 needs 32 characters/,
+    );
+  });
+
   it("gives up after two answers", async () => {
     let tries = 0;
     await assert.rejects(

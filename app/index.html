@@ -2377,12 +2377,86 @@ ${DRAW_EXAMPLES.map((x) => JSON.stringify(x)).join("\n")}
 
 Answer with the JSON alone.`;
 
+        // Reads the JSON in Claude's answer. Long rows of pixels invite small
+        // slips, so a missing comma between two values, or an extra one before
+        // a closing bracket, is mended here. Anything else is quoted where it
+        // breaks: Claude cannot count to "position 665", but it can find text.
         const firstJson = (text) => {
           const a = text.indexOf("{"),
             b = text.lastIndexOf("}");
           if (a === -1 || b < a) throw new Error("the answer had no JSON");
-          return JSON.parse(text.slice(a, b + 1));
+          // A comma before a closing bracket: the browser's error for it names
+          // no position. No string in a pet holds ",]" or ",}".
+          let json = text.slice(a, b + 1).replace(/,(\s*[\]}])/g, "$1");
+          for (let fixes = 0; ; fixes++) {
+            try {
+              return JSON.parse(json);
+            } catch (error) {
+              const at = Number(/position (\d+)/.exec(error.message)?.[1]);
+              if (!Number.isInteger(at)) throw error;
+              let before = at - 1;
+              while (before >= 0 && /\s/.test(json[before])) before--;
+              const prev = json[before],
+                next = json[at];
+              if (fixes < 60 && next === '"' && /["\]}\del]/.test(prev)) {
+                json = `${json.slice(0, before + 1)},${json.slice(before + 1)}`;
+                continue;
+              }
+              const near = `${json.slice(Math.max(0, at - 40), at)}⟦HERE⟧${json.slice(at, at + 20)}`;
+              throw new Error(
+                `the JSON breaks where ⟦HERE⟧ marks it: ${near.replace(/\s+/g, " ")} (a stray quote in a row, or a missing comma, is the usual cause)`,
+                { cause: error },
+              );
+            }
+          }
         };
+
+        // Claude miscounts long runs of dots, leaving a row a few characters
+        // short or long. Dots are added or taken at the row's ends, split
+        // between left and right so the row's edges sit nearest those of the
+        // rows beside it (for a working row, the row it replaces), with a pull
+        // toward even margins, since pets face the viewer. On every row of the
+        // example pets, broken by up to 3 dots either way, this finds the row
+        // as drawn; matching pixels with the neighbours found 85% of them.
+        // A row too far off is left for checkGrid to report.
+        function mendRows(grid) {
+          const rows = grid?.rows;
+          if (!Array.isArray(rows)) return;
+          const w = SIZES.find((z) => z.h === rows.length)?.w;
+          if (!w) return;
+          const lead = (r) => /^\.*/.exec(r)[0].length,
+            trail = (r) => /\.*$/.exec(r)[0].length;
+          const fit = (row, near) => {
+            if (typeof row !== "string") return row;
+            const d = w - row.length;
+            if (!d || Math.abs(d) > 4) return row;
+            let best = row,
+              bestCost = Infinity;
+            for (let left = 0; left <= Math.abs(d); left++) {
+              const right = Math.abs(d) - left;
+              if (d < 0 && (left > lead(row) || right > trail(row))) continue;
+              const c =
+                d > 0
+                  ? ".".repeat(left) + row + ".".repeat(right)
+                  : row.slice(left, row.length - right);
+              let cost = 2 * Math.abs(lead(c) - trail(c));
+              for (const n of near)
+                cost +=
+                  Math.abs(lead(c) - lead(n)) + Math.abs(trail(c) - trail(n));
+              if (cost < bestCost) [best, bestCost] = [c, cost];
+            }
+            return best;
+          };
+          const ok = (r) => typeof r === "string" && r.length === w;
+          const was = [...rows];
+          rows.forEach((row, y) => {
+            rows[y] = fit(row, [was[y - 1], was[y + 1]].filter(ok));
+          });
+          const work = grid.work;
+          if (work && typeof work === "object" && !Array.isArray(work))
+            for (const [y, row] of Object.entries(work))
+              work[y] = fit(row, [rows[y]].filter(ok));
+        }
 
         // Asks once and, if the drawing breaks a rule or has something worth
         // another look, once more with the reason. Of two good drawings, keeps
@@ -2395,14 +2469,19 @@ Answer with the JSON alone.`;
           ];
           let first;
           for (let attempt = 1; ; attempt++) {
-            const { text } = await sample(talk, {
+            const { text, truncated } = await sample(talk, {
               modelTier: "complex",
               cache: false,
               ...(picture ? { images: [picture] } : {}),
             });
             let reply;
             try {
+              if (truncated)
+                throw new Error(
+                  "the answer was cut off before the end; leave out everything but the JSON",
+                );
               const spec = firstJson(text);
+              mendRows(spec?.grid);
               const made = {
                 spec,
                 pet: bakeDrawn(spec, "pack:new", "New pet"),
