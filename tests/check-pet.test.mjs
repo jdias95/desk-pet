@@ -5,7 +5,10 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
-import { problemsOf } from "../desk-pet-feed/skills/make-pet/check-pet.mjs";
+import {
+  problemsOf,
+  warningsOf,
+} from "../desk-pet-feed/skills/make-pet/check-pet.mjs";
 import { loadPage } from "./page.mjs";
 
 const { api } = await loadPage();
@@ -150,5 +153,77 @@ describe("the make-pet checker", () => {
     );
     assert.match(out, /Toast \(Cat\) is ready/);
     assert.equal(out.split("\n")[7], ".off@@ffff@@ffo.");
+  });
+});
+
+describe("the make-pet checker's warnings", () => {
+  // large.json is a clean 32 x 30 cat but for the two tabby marks on its brow.
+  const grid = (over = {}, edit) => {
+    const rows = [...large.grid.rows];
+    for (const [y, x, s] of edit ?? [])
+      rows[y] = rows[y].slice(0, x) + s + rows[y].slice(x + s.length);
+    return { ...large, grid: { ...large.grid, rows, ...over } };
+  };
+  const warned = (spec, pattern) =>
+    assert.ok(
+      warningsOf(spec).some((w) => pattern.test(w)),
+      `no warning like ${pattern}: ${JSON.stringify(warningsOf(spec))}`,
+    );
+
+  it("finds only the deliberate details in a clean pet", () => {
+    assert.deepEqual(warningsOf(large), [
+      '2 lone pixels, unlike all eight around: "d" at row 5, column 14; "d" at row 5, column 17. Keep one only for a detail, such as a rivet or a nostril',
+    ]);
+  });
+
+  it("warns of an eye on more than the face colour", () =>
+    warned(
+      grid({}, [[10, 21, "d"]]),
+      /right eye touches "d" at row 10, column 21/,
+    ));
+
+  it("warns of eyes behind the laptop", () =>
+    warned(grid({ eyes: { y: 20, l: 8, r: 20 } }), /behind the laptop/));
+
+  it("warns of a tail with nothing to join", () =>
+    warned(grid({}, [[22, 29, "f"]]), /row 22 has no outline there/));
+
+  it("warns of gaps in the outline", () =>
+    warned(
+      grid({}, [[10, 30, "f"]]),
+      /1 gap in the outline, where colour meets see-through: row 10, column 30/,
+    ));
+
+  it("warns of too many colours", () => {
+    const pal = { ...large.grid.pal, a: "#000001", b: "#000002" };
+    warned(
+      grid({ pal }, [
+        [24, 3, "a"],
+        [24, 4, "aa"],
+        [25, 3, "bb"],
+      ]),
+      /9 colours/,
+    );
+  });
+
+  it("warns of a palette without d, or l for paws unless paws are set", () => {
+    const { d, l, ...pal } = large.grid.pal;
+    const rows = large.grid.rows.map((r) => r.replaceAll(/[dl]/g, "f"));
+    warned({ grid: { ...large.grid, pal, rows } }, /no "d"/);
+    warned({ grid: { ...large.grid, pal, rows } }, /no "l"/);
+    const set = warningsOf({ grid: { ...large.grid, pal, rows, paws: null } });
+    assert.ok(!set.some((w) => /no "l"/.test(w)), JSON.stringify(set));
+    assert.ok(d && l);
+  });
+
+  it("prints its warnings under the preview, and still exits 0", () => {
+    const out = execFileSync(
+      process.execPath,
+      [CHECKER, fixture("good.json")],
+      {
+        encoding: "utf8",
+      },
+    );
+    assert.match(out, /\nWorth a look:\n- the left eye touches/);
   });
 });

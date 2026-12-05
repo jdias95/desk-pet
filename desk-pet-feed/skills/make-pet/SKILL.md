@@ -65,7 +65,7 @@ Write the file to a scratch location first, then run the checker that sits next 
 node "<this skill's base directory>/check-pet.mjs" <path to pet.json>
 ```
 
-It prints the pet as text with its eyes in place, or each rule the file breaks. Fix what it reports and check again. Show the person the preview and adjust until they like it.
+It prints the pet as text with its eyes in place, or each rule the file breaks. Fix what it reports and check again. A file that passes may still get a **Worth a look** list under the preview: eyes off the face colour, eyes behind the laptop, a tail with nothing to join, gaps in the outline, lone pixels, too many colours, or a missing `d` or `l`. Fix each one unless it is a deliberate detail, such as a rivet or a tabby mark, and check again. Show the person the preview and adjust until they like it.
 
 ## 4. Save it
 

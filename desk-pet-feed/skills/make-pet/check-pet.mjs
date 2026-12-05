@@ -102,6 +102,107 @@ export function problemsOf(spec) {
   return out;
 }
 
+// Things a file may do on purpose but usually shouldn't: printed under the
+// preview, and the file still passes. Only for a file with no problems.
+export function warningsOf(spec) {
+  const out = [];
+  const g = spec.grid,
+    rows = g.rows,
+    H = rows.length,
+    W = rows[0].length,
+    k = H / 15;
+  const at = (x, y) => (y >= 0 && y < H && x >= 0 && x < W ? rows[y][x] : ".");
+  const where = (x, y) => `row ${y}, column ${x}`;
+  const some = (list) =>
+    list.slice(0, 4).join("; ") + (list.length > 4 ? "; ..." : "");
+  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+  // Eyes need face colour under them and one cell around.
+  const { y, l, r } = g.eyes;
+  for (const [side, x0] of [
+    ["left", l],
+    ["right", r],
+  ]) {
+    const cells = [];
+    for (let yy = y - 1; yy <= y + 2 * k; yy++)
+      for (let xx = x0 - 1; xx <= x0 + 2 * k; xx++)
+        cells.push([at(xx, yy), where(xx, yy)]);
+    // The face is the colour most of those cells have.
+    const tally = {};
+    for (const [ch] of cells) tally[ch] = (tally[ch] ?? 0) + 1;
+    const face = Object.keys(tally).sort((m, n) => tally[n] - tally[m])[0];
+    const off = cells.filter(([ch]) => ch !== face);
+    if (off.length)
+      out.push(
+        `the ${side} eye touches ${some(off.map(([ch, w]) => `"${ch}" at ${w}`))}: keep it, and one cell around it, on the face colour "${face}"`,
+      );
+  }
+
+  // While working, a laptop covers rows 11k and down, columns 4k to 12k - 1.
+  if (y + 2 * k > 11 * k && l < 12 * k && r + 2 * k > 4 * k)
+    out.push(
+      `the eyes reach row ${y + 2 * k - 1}, behind the laptop while working: keep the face above row ${11 * k}`,
+    );
+
+  // A 32 x 30 pet's tail joins its body at column 29, rows 21 to 23.
+  if (g.tail && k === 2) {
+    const loose = [21, 22, 23].filter((yy) => at(29, yy) !== "o");
+    if (loose.length)
+      out.push(
+        `the tail joins at column 29, rows 21 to 23, but ${loose.length === 1 ? "row" : "rows"} ${loose.join(", ")} ${loose.length === 1 ? "has" : "have"} no outline there, so the tail floats`,
+      );
+  }
+
+  // Colour that meets see-through with no outline between them.
+  const gaps = [];
+  for (let yy = 0; yy < H; yy++)
+    for (let xx = 0; xx < W; xx++) {
+      const ch = at(xx, yy);
+      if (ch === "." || ch === "o") continue;
+      const open = [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ].some(([a, b]) => at(xx + a, yy + b) === ".");
+      if (open) gaps.push(where(xx, yy));
+    }
+  if (gaps.length)
+    out.push(
+      `${plural(gaps.length, "gap")} in the outline, where colour meets see-through: ${some(gaps)}`,
+    );
+
+  // A pixel unlike all eight around it, the outline aside, is usually noise.
+  const lone = [];
+  for (let yy = 0; yy < H; yy++)
+    for (let xx = 0; xx < W; xx++) {
+      const ch = at(xx, yy);
+      if (ch === "." || ch === "o") continue;
+      let alone = true;
+      for (let b = -1; b <= 1; b++)
+        for (let a = -1; a <= 1; a++)
+          if ((a || b) && at(xx + a, yy + b) === ch) alone = false;
+      if (alone) lone.push(`"${ch}" at ${where(xx, yy)}`);
+    }
+  if (lone.length)
+    out.push(
+      `${plural(lone.length, "lone pixel")}, unlike all eight around: ${some(lone)}. Keep one only for a detail, such as a rivet or a nostril`,
+    );
+
+  const used = new Set(rows.join("").replaceAll(".", ""));
+  if (used.size > 8)
+    out.push(
+      `${used.size} colours, outline included: 3 to 8 read best at this size`,
+    );
+  if (!g.pal?.d)
+    out.push(`no "d" in the palette, so closed eyelids are the outline colour`);
+  if (!g.pal?.l && g.paws === undefined)
+    out.push(
+      `no "l" in the palette for the paws: add one, or give "paws" a colour or null`,
+    );
+  return out;
+}
+
 function preview(g) {
   const rows = g.rows.map((r) => [...r]);
   const k = g.rows.length / 15,
@@ -144,8 +245,11 @@ function main(path) {
       .map(([k, v]) => `${k} ${v}`)
       .join(", ")}`,
   );
+  const warnings = warningsOf(spec);
+  if (warnings.length)
+    console.log(`\nWorth a look:\n- ${warnings.join("\n- ")}`);
 }
 
-// Run as a command; imported by Desk Pet's tests for problemsOf alone.
+// Run as a command; imported by Desk Pet's tests for problemsOf and warningsOf.
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href)
   main(process.argv[2]);
