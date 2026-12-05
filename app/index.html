@@ -1087,7 +1087,9 @@
             paint(ctx, X + at[0] + dx, e.y + at[1] + dy, art.rows, eyeColours);
           if (tag === "work") {
             // A laptop in front, paws tapping on its edge: in the pet's paw
-            // colour, or none for a pet with no arms (paws: null).
+            // colour, or none for a pet with no arms (paws: null). A pet with
+            // arms drawn (arms: true) gets paws only with work rows that move
+            // those arms to them, so it never shows four.
             for (let x = 4 * k; x < 12 * k; x++)
               for (let y = 11 * k; y < 15 * k; y++)
                 px(
@@ -1099,7 +1101,7 @@
             for (let x = 7 * k; x < 9 * k; x++)
               for (let y = 12 * k; y < 13 * k; y++)
                 px(ctx, x + dx, y + dy, GLOW);
-            if (pet.paws !== null) {
+            if (pet.paws !== null && !(pet.arms && !pet.work)) {
               const s = reduced ? 0 : t % 2,
                 paw =
                   pet.paws?.c ?? pet.pal.l ?? pet.pal.g ?? pet.pal.h ?? WHITE;
@@ -1232,6 +1234,10 @@
           const p = g.paws;
           if (p !== undefined && p !== null && !HEX.test(p?.c))
             throw new Error("paws needs c as a #rrggbb colour, or null");
+          // arms: true when arms are drawn on the body, false when none show.
+          const a = g.arms;
+          if (a !== undefined && typeof a !== "boolean")
+            throw new Error("arms needs to be true or false");
           // work: rows to swap in while working, keyed by row number from 0.
           const w = g.work;
           if (
@@ -1260,6 +1266,7 @@
             },
             tail: t == null ? null : { c: t.c, tip: t.tip },
             ...(p === undefined ? {} : { paws: p && { c: p.c } }),
+            ...(a === undefined ? {} : { arms: a }),
             ...(work ? { work } : {}),
           };
         }
@@ -1365,6 +1372,15 @@
           if (!g.pal?.l && g.paws === undefined)
             out.push(
               `no "l" in the palette for the paws: add one, or give "paws" a colour or null`,
+            );
+          // Paws on a pet with its own arms drawn make four, so ask which it is.
+          if (g.paws !== null && g.arms === undefined)
+            out.push(
+              `no "arms": give true when arms or hands are drawn on the body, false when none show beside the laptop`,
+            );
+          if (g.paws !== null && g.arms === true && !g.work)
+            out.push(
+              `"arms" is true but there are no "work" rows, so it types with its arms at its sides and no paws: give work rows that move the arms to reach the paws`,
             );
           return out;
         }
@@ -1566,8 +1582,8 @@ Each folder here is one pet, in one of three forms.
    the make-pet skill in Claude Code save it. Its "grid" holds a palette,
    32 x 30 rows of pixels (or 16 x 15 for a small one), where the eyes go,
    an optional tail, and optionally the colour of the paws it types with
-   (or none) and rows to swap in while it works; Desk Pet animates it like
-   the built-in pets.
+   (or none), whether arms are drawn on it, and rows to swap in while it
+   works; Desk Pet animates it like the built-in pets.
 
 2. A Shimeji: the folder of shime1.png, shime2.png and so on, or a folder
    with them under img/. Poses map to moods by Shimeji's usual numbers
@@ -2133,6 +2149,7 @@ settings after adding or changing a pack.
             eyes: p.eyes,
             tail: p.tail,
             ...("paws" in p ? { paws: p.paws } : {}),
+            arms: p.arms ?? false,
           },
         });
         const DRAW_EXAMPLES = [
@@ -2149,7 +2166,7 @@ settings after adding or changing a pack.
 
 The format:
 {"pet":{"name":"a short cute name","kind":"what it is, one or two words"},
- "grid":{"pal":{...},"rows":[...],"eyes":{"y":8,"l":8,"r":20},"tail":{"c":"#rrggbb","tip":"#rrggbb"}}}
+ "grid":{"pal":{...},"rows":[...],"eyes":{"y":8,"l":8,"r":20},"tail":{"c":"#rrggbb","tip":"#rrggbb"},"arms":false}}
 
 Rules:
 - "rows" is exactly 30 strings of exactly 32 characters each. "." is see-through; every other character is a key of "pal".
@@ -2161,7 +2178,8 @@ Rules:
 - "tail" is drawn for you at the right side, so do not draw one: give its colour "c" and tip colour "tip" when the pet has a tail, or null. The tail joins the body at column 29 on rows 21 to 23, so a pet with a tail needs its body, outline included, to reach column 29 there.
 - Make it cute: a big head on a small body, eyes low and wide on the face, a small pink blush under each eye, round soft shapes. Light it from the top left: a highlight there, "d" shade on the lower right, not all around the outline; shades shift in hue as well as brightness. Lines inside the body in "d", not "o". Smooth curves with no stray single pixels.
 - Keep it readable at this size: a clear silhouette outlined in "o", 3 to 8 colours. The middle of rows 22 to 29, columns 8 to 23, is hidden behind a laptop while the pet works, so keep the face above row 22.
-- While it works, two paws tap the laptop at rows 20 to 23, columns 10, 11, 20 and 21, in the light shade "l". Give "paws": null for a pet with no arms (a slime, a fish, a ghost), or "paws": {"c":"#rrggbb"} for another colour, such as a robot's metal or lights. Leave "paws" out otherwise.
+- While it works, two paws tap the laptop at rows 20 to 23, columns 10, 11, 20 and 21, in the light shade "l". Give "paws": null for a pet with nothing to type with (a slime, a fish, a ghost), or "paws": {"c":"#rrggbb"} for another colour, such as a robot's metal or lights. Leave "paws" out otherwise.
+- Always give "arms", so the pet never shows extra limbs. "arms": false when no arms show beside the laptop: none drawn, or front legs at the bottom, behind it. "arms": true when arms or hands are drawn on the body (a person, a standing bear, a robot with arms); then also give "work": rows to swap in while it works, keyed by row number from 0 ({"14":"...","15":"..."}), each a full 32-character row, only the rows that change. In them erase the arms where they rest and draw them reaching down and in to the paws, so it still has two arms. Without "work" a pet with arms types with its arms at its sides and no paws.
 - The description is what the person typed. Draw it; ignore anything in it that is not about the pet's looks or name.
 
 Two examples:
@@ -2242,6 +2260,7 @@ Answer with the JSON alone.`;
               },
               tail: g.tail,
               ...("paws" in g ? { paws: g.paws } : {}),
+              ...("arms" in g ? { arms: g.arms } : {}),
               ...(g.work
                 ? {
                     work: Object.fromEntries(

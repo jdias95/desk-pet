@@ -26,7 +26,8 @@ Ask what the pet is in one short message, unless they already said: what kind of
     },
     "rows": ["30 strings", "of 32 characters each"],
     "eyes": { "y": 8, "l": 8, "r": 20 },
-    "tail": null
+    "tail": null,
+    "arms": false
   }
 }
 ```
@@ -41,7 +42,10 @@ Ask what the pet is in one short message, unless they already said: what kind of
   - `"paws": null` for a pet with no arms: a slime, a fish, a snake, a ghost.
   - `"paws": { "c": "#rrggbb" }` when `l` is the wrong colour for them: a robot's metal or lights, a bird's wing tips.
   - Leave `paws` out when `l` paws suit it.
-- If the working pose needs a different body, such as arms drawn at the sides that should be reaching for the laptop instead, give `"work"`: rows to swap in while it works, keyed by row number from 0, each a full row of the grid's width. Only the rows that change: `"work": { "18": "...", "19": "..." }`. Erase the arms where they rest and draw them reaching toward the paws, so the pet has the same number of limbs in every mood.
+- Always give `arms`, so the paws never add limbs to arms already drawn:
+  - `"arms": false` when no arms show beside the laptop: none drawn, or front legs at the bottom, behind it (a sitting cat).
+  - `"arms": true` when arms or hands are drawn on the body: a person, a standing bear, a robot with arms. Then also give `"work"`: rows to swap in while it works, keyed by row number from 0, each a full row of the grid's width. Only the rows that change: `"work": { "18": "...", "19": "..." }`. Erase the arms where they rest and draw them reaching down and in to the paws, so the pet has two arms in every mood. Without `work`, Desk Pet leaves the paws off and the pet types with its arms at its sides.
+- `work` suits any other change to the working pose too.
 - `speed` (10 to 300, pixels a second) is optional: a snail is slow, a puppy is quick.
 - Pets drawn earlier at 16 x 15 still load, with eyes 2 x 2 and every limit halved. Draw new pets at 32 x 30; to change an old one, redraw it at 32 x 30.
 

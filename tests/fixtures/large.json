@@ -54,6 +54,7 @@
     "tail": {
       "c": "#f0a04b",
       "tip": "#cf7f30"
-    }
+    },
+    "arms": false
   }
 }

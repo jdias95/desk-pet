@@ -99,6 +99,24 @@ describe("the working pose", () => {
     assert.equal(count(pixels(pet, "idle", 1), "#123456"), 0);
   });
 
+  it("adds paws to drawn arms only with work rows that move them", () => {
+    const paw = { c: "#654321" },
+      armed = pixels(drawn({ paws: paw, arms: true }), "work", 0),
+      reaching = pixels(
+        drawn({ paws: paw, arms: true, work: { 0: "z".repeat(32) } }),
+        "work",
+        0,
+      ),
+      armless = pixels(drawn({ paws: paw, arms: false }), "work", 0);
+    assert.equal(count(armed, "#654321"), 0, "arms at its sides, no paws");
+    assert.equal(count(reaching, "#654321"), 8);
+    assert.equal(count(armless, "#654321"), 8);
+    assert.throws(
+      () => drawn({ arms: "yes" }),
+      /arms needs to be true or false/,
+    );
+  });
+
   it("gives the built-in slime no paws", () => {
     assert.equal(api.BUILT_IN.find((p) => p.id === "slime").paws, null);
   });
@@ -337,7 +355,13 @@ describe("making a pet", () => {
     assert.equal(id, "pack:hoot-2");
     const saved = JSON.parse(files.get(`${PACKS}/hoot-2/pet.json`));
     assert.deepEqual(saved.pet, { name: "Hoot", kind: "Owl" });
-    assert.deepEqual(Object.keys(saved.grid), ["pal", "rows", "eyes", "tail"]);
+    assert.deepEqual(Object.keys(saved.grid), [
+      "pal",
+      "rows",
+      "eyes",
+      "tail",
+      "arms",
+    ]);
     assert.deepEqual(saved.grid.eyes, { y: 8, l: 8, r: 20, c: "#9fe8ff" });
   });
 

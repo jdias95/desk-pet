@@ -69,6 +69,8 @@ export function problemsOf(spec) {
   const p = g.paws;
   if (p !== undefined && p !== null && !HEX.test(p?.c))
     out.push("paws needs c as a #rrggbb colour, or null");
+  if (g.arms !== undefined && typeof g.arms !== "boolean")
+    out.push("arms needs to be true or false");
   const w = g.work,
     H = size?.h ?? 30;
   if (w !== undefined && (!w || typeof w !== "object" || Array.isArray(w)))
@@ -199,6 +201,15 @@ export function warningsOf(spec) {
   if (!g.pal?.l && g.paws === undefined)
     out.push(
       `no "l" in the palette for the paws: add one, or give "paws" a colour or null`,
+    );
+  // Paws on a pet with its own arms drawn make four, so ask which it is.
+  if (g.paws !== null && g.arms === undefined)
+    out.push(
+      `no "arms": give true when arms or hands are drawn on the body, false when none show beside the laptop`,
+    );
+  if (g.paws !== null && g.arms === true && !g.work)
+    out.push(
+      `"arms" is true but there are no "work" rows, so it types with its arms at its sides and no paws: give work rows that move the arms to reach the paws`,
     );
   return out;
 }

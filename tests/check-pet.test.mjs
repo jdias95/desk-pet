@@ -216,6 +216,17 @@ describe("the make-pet checker's warnings", () => {
     assert.ok(d && l);
   });
 
+  it("asks whether arms are drawn, and for work rows when they are", () => {
+    warned(grid({ arms: undefined }), /no "arms"/);
+    warned(grid({ arms: true }), /"arms" is true but there are no "work" rows/);
+    const fine = [
+      grid({ arms: undefined, paws: null }),
+      grid({ arms: true, work: { 20: large.grid.rows[20] } }),
+    ].flatMap(warningsOf);
+    assert.ok(!fine.some((w) => /arms/.test(w)), JSON.stringify(fine));
+    assert.match(problemsOf(grid({ arms: 1 })).join(), /arms needs/);
+  });
+
   it("match the app's, which asks Claude to fix them in Make a pet", () => {
     const specs = [
       large,
@@ -224,6 +235,8 @@ describe("the make-pet checker's warnings", () => {
       grid({ eyes: { y: 20, l: 8, r: 20 } }),
       grid({}, [[22, 29, "f"]]),
       grid({}, [[10, 30, "f"]]),
+      grid({ arms: undefined }),
+      grid({ arms: true }),
     ];
     for (const spec of specs)
       assert.deepEqual(api.warningsOf(spec.grid), warningsOf(spec));
