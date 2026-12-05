@@ -45,6 +45,18 @@ Ask what the pet is in one short message, unless they already said: what kind of
 - `speed` (10 to 300, pixels a second) is optional: a snail is slow, a puppy is quick.
 - Pets drawn earlier at 16 x 15 still load, with eyes 2 x 2 and every limit halved. Draw new pets at 32 x 30; to change an old one, redraw it at 32 x 30.
 
+### Make it clean and cute
+
+- **Silhouette first.** Filled in solid, it should still read as its kind: give it the one shape that says what it is (long ears, a beak, a horn, a round blob) and keep it apart from the other pets.
+- **Big head, small body.** The head is a third to a half of its height; tiny limbs, round corners, a plush feel.
+- **Eyes low and wide on the face**, with the nose and mouth just under them. Features set high look older.
+- **Blush:** a 2 to 3 pixel pink patch under each eye, in a light warm pink, is the cheapest way to make it cute.
+- **One light, from the top left.** Shade the lower right with `d` and put a highlight on the upper left. Don't run shade all around the outline ("pillow shading"); it looks flat.
+- **Shift hue in the shades,** not only brightness: the shadow cooler or redder, the highlight warmer, as in `#5fd36a` → `#2c9a5e` shade, `#dcf8b4` highlight.
+- **Lines inside the body,** between legs or around a belly, in `d` rather than `o`; keep `o` for the outer edge.
+- **Smooth curves:** stair steps that change length gradually (3, 2, 1, 1, 2, 3), no doubled corners, no lone stray pixels. Two bands of colour shouldn't end on the same row or column ("banding").
+- Every pixel should have a job. At this size, less detail reads better.
+
 ## 3. Check it
 
 Write the file to a scratch location first, then run the checker that sits next to this skill file, in this skill's base directory:

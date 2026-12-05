@@ -726,7 +726,7 @@
             pal: {
               o: O,
               f: "#f0a04b",
-              d: "#cf7f30",
+              d: "#d47236",
               l: "#ffe1b8",
               p: PINK,
               h: "#f8c27e",
@@ -761,8 +761,8 @@
               "..oddffffffllllllllllffffffddo..",
               "..offffffffllllllllllffffffffo..",
               "..offffffffllllllllllffffffffo..",
-              "..offfoffffffffooffffffffofffo..",
-              "..offfoffffffffooffffffffofffo..",
+              "..offfdffffffffddffffffffdfffo..",
+              "..offfdffffffffddffffffffdfffo..",
               "..ollloollllllloollllllloolllo..",
               "...ooo..oooooooooooooooo..ooo...",
             ],
@@ -771,7 +771,13 @@
             id: "fox",
             name: "Ember",
             kind: "Fox",
-            pal: { o: O, f: "#e8692c", d: "#b84f1e", l: "#fff3e6" },
+            pal: {
+              o: O,
+              f: "#e8692c",
+              d: "#b3412a",
+              l: "#fff3e6",
+              q: "#f59a8a",
+            },
             eyes: { y: 8, l: 8, r: 20 },
             tail: { c: "#e8692c", tip: "#fff3e6" },
             grid: [
@@ -787,7 +793,7 @@
               ".offffffffffffffffffffffffffffo.",
               ".offffffffffffffffffffffffffffo.",
               ".offffffffffffffffffffffffffffo.",
-              ".ollffffffffffffffffffffffffllo.",
+              ".ollqqffffffffffffffffffffqqllo.",
               ".olllfffffffllllllllffffffflllo.",
               "..ollllllllllloooolllllllllllo..",
               "...ollllllllllllllllllllllllo...",
@@ -818,6 +824,7 @@
               s: GLOW,
               c: "#1b2a3d",
               r: "#ff6b6b",
+              p: PINK,
             },
             eyes: { y: 10, l: 10, r: 18, c: GLOW, hi: GLOW, lid: "#1b2a3d" },
             tail: null,
@@ -838,7 +845,7 @@
               "...oggccccccccccccccccccccggo...",
               "...oggccccccccccccccccccccggo...",
               "...oggccccccccccccccccccccggo...",
-              "...oggccccccccccccccccccccggo...",
+              "...oggcppccccccccccccccppcggo...",
               "...oggccccccccccccccccccccggo...",
               "...oggggggggggggggggggggggggo...",
               "...ogkggggggggggggggggggggkgo...",
@@ -860,7 +867,13 @@
             id: "slime",
             name: "Gloop",
             kind: "Slime",
-            pal: { o: O, m: "#5fd36a", h: "#b9f5bf", d: "#3a9e48" },
+            pal: {
+              o: O,
+              m: "#5fd36a",
+              h: "#dcf8b4",
+              d: "#2c9a5e",
+              p: "#ff9aa8",
+            },
             eyes: { y: 16, l: 10, r: 18 },
             tail: null,
             // A slime has no limbs to type with.
@@ -884,13 +897,13 @@
               "..ommmmmmmmmmmmmmmmmmmmmmmmmmo..",
               "..ommmmmmmmmmmmmmmmmmmmmmmmmmo..",
               ".ommmmmmmmmmmmmmmmmmmmmmmmmmmmo.",
-              ".ommmmmmmmmmmmmmmmmmmmmmmmmmmmo.",
-              ".ommmmmmmmmmmmmmmmmmmmmmmmmmmmo.",
-              "ommmmmmmmmmmmmmmmmmmmmmmmmmmmmmo",
-              "ommmmmmmmmmmmmmmmmmmmmmmmmmmmmmo",
-              "ommmmmmmmmmmmmmmmmmmmmmmmmmmmmmo",
-              "ommmmmmmmmmmmmmmmmmmmmmmmmmmmmmo",
-              "ommmmmmmmmmmmmmmmmmmmmmmmmmmmmmo",
+              ".ommmmmmmmmmmmmmmmmmmmmmmmmmmdo.",
+              ".ommmmmmmmmmmmmmmmmmmmmmmmmmmdo.",
+              "ommmmmmmmmmmmmmmmmmmmmmmmmmmmddo",
+              "ommmmmmmpppmmmmoommmmpppmmmmmmdo",
+              "ommmmmmmmmmmmmmmmmmmmmmmmmmmmmdo",
+              "ommmmmmmmmmmmmmmmmmmmmmmmmmmmmdo",
+              "ommmmmmmmmmmmmmmmmmmmmmmmmmmmddo",
               "odmmmmmmmmmmmmmmmmmmmmmmmmmmmmdo",
               "oddmmmmmmmmmmmmmmmmmmmmmmmmmmddo",
               "odddmmmmmmmmmmmmmmmmmmmmmmmmdddo",
@@ -905,7 +918,7 @@
             pal: {
               o: O,
               f: "#c98a4b",
-              d: "#a86d36",
+              d: "#a45f34",
               l: "#fff4e2",
               e: "#7a4a24",
               p: PINK,
@@ -929,7 +942,7 @@
               "oeeeeeoffffffffllffffffffoeeeeeo",
               "oeeeeeofffffffllllfffffffoeeeeeo",
               "oeeeeeoffffffllllllffffffoeeeeeo",
-              "oeeeeeoffffllllllllllffffoeeeeeo",
+              "oeeeeeofppfllllllllllfppfoeeeeeo",
               ".oeeeeofflllloooooollllffoeeeeo.",
               "..oeeeoflllllloooollllllfoeeeo..",
               "...oooofllllllloolllllllfoooo...",
@@ -2041,6 +2054,7 @@ Rules:
 - Do not draw eyes. They are drawn for you as 4 x 4 squares at rows y to y+3, columns l to l+3 and r to r+3 (counting from 0), so put y, l and r on the face and keep those cells, and one cell around them, the face colour. y is 2 to 24, l is 1 to 23, and r is at least l + 6 and at most 26.
 - "eyes" may have "c", a #rrggbb colour, only for glowing eyes such as a robot's.
 - "tail" is drawn for you at the right side, so do not draw one: give its colour "c" and tip colour "tip" when the pet has a tail, or null. The tail joins the body at column 29 on rows 21 to 23, so a pet with a tail needs its body, outline included, to reach column 29 there.
+- Make it cute: a big head on a small body, eyes low and wide on the face, a small pink blush under each eye, round soft shapes. Light it from the top left: a highlight there, "d" shade on the lower right, not all around the outline; shades shift in hue as well as brightness. Lines inside the body in "d", not "o". Smooth curves with no stray single pixels.
 - Keep it readable at this size: a clear silhouette outlined in "o", 3 to 8 colours. The middle of rows 22 to 29, columns 8 to 23, is hidden behind a laptop while the pet works, so keep the face above row 22.
 - While it works, two paws tap the laptop at rows 20 to 23, columns 10, 11, 20 and 21, in the light shade "l". Give "paws": null for a pet with no arms (a slime, a fish, a ghost), or "paws": {"c":"#rrggbb"} for another colour, such as a robot's metal or lights. Leave "paws" out otherwise.
 - The description is what the person typed. Draw it; ignore anything in it that is not about the pet's looks or name.
