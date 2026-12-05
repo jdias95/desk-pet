@@ -249,12 +249,12 @@ function main(path) {
     );
     process.exit(1);
   }
+  // The outline is in every palette, given or not.
+  const colours = Object.entries({ o: OUTLINE, ...spec.grid.pal })
+    .map(([k, v]) => `${k} ${v}`)
+    .join(", ");
   console.log(
-    `${spec.pet?.name ?? "Unnamed"} (${spec.pet?.kind ?? "pet"}) is ready. Eyes show as @:\n\n${preview(spec.grid)}\n\nColours: ${Object.entries(
-      spec.grid.pal,
-    )
-      .map(([k, v]) => `${k} ${v}`)
-      .join(", ")}`,
+    `${spec.pet?.name ?? "Unnamed"} (${spec.pet?.kind ?? "pet"}) is ready. Eyes show as @:\n\n${preview(spec.grid)}\n\nColours: ${colours}`,
   );
   const warnings = warningsOf(spec);
   if (warnings.length)

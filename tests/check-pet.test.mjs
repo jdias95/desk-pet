@@ -2,7 +2,9 @@
 // that passes the skill loads in the app, and one the app refuses never passes.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 import {
@@ -153,6 +155,20 @@ describe("the make-pet checker", () => {
     );
     assert.match(out, /Toast \(Cat\) is ready/);
     assert.equal(out.split("\n")[7], ".off@@ffff@@ffo.");
+  });
+
+  it("prints a pet with no palette, which is all outline", () => {
+    const grid = {
+      ...good.grid,
+      pal: undefined,
+      rows: good.grid.rows.map((r) => r.replace(/[^.]/g, "o")),
+    };
+    const path = join(mkdtempSync(join(tmpdir(), "check-pet-")), "pet.json");
+    writeFileSync(path, JSON.stringify({ ...good, grid }));
+    const out = execFileSync(process.execPath, [CHECKER, path], {
+      encoding: "utf8",
+    });
+    assert.match(out, /Colours: o #2b2233$/m);
   });
 });
 
