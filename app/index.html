@@ -1784,6 +1784,7 @@ settings after adding or changing a pack.
           );
         let lastTs = performance.now();
         const frameLoop = (ts) => {
+          requestAnimationFrame(frameLoop);
           const dt = Math.min(100, ts - lastTs);
           lastTs = ts;
           for (const v of views) {
@@ -1793,7 +1794,6 @@ settings after adding or changing a pack.
               blit(v.canvas, img);
             }
           }
-          requestAnimationFrame(frameLoop);
         };
         requestAnimationFrame(frameLoop);
 
@@ -2895,10 +2895,17 @@ Answer with the JSON alone.`;
             });
 
           // Move the window to pos, one call at a time; the next frame sends the latest place.
+          // placing is when the call in flight was sent. A call that has not answered
+          // in a second is given up: Windows can drop one (screens asleep or changing),
+          // and waiting on it forever left the pet unable to walk or be dragged.
           let placed = null,
-            placing = false;
+            placing = 0,
+            sent = 0;
           const place = async () => {
-            if (placing) return;
+            if (placing) {
+              if (performance.now() - placing < 1000) return;
+              placing = 0;
+            }
             const { W, H } = winSize(),
               want = {
                 x: Math.round(pos.x),
@@ -2907,14 +2914,15 @@ Answer with the JSON alone.`;
                 height: H,
               };
             if (sameRect(placed, want)) return;
-            placing = true;
+            const mine = ++sent;
+            placing = performance.now();
             try {
               await win.setBounds(want);
-              placed = want;
+              if (mine === sent) placed = want;
             } catch (e) {
               console.warn(`Moving the pet: ${e.message}`);
             } finally {
-              placing = false;
+              if (mine === sent) placing = 0;
             }
           };
 
@@ -2982,10 +2990,12 @@ Answer with the JSON alone.`;
             if (visible) place();
           };
           let physicsLast = performance.now();
+          // The next frame is asked for first, so one failed step cannot stop the pet for good.
           const physics = (ts) => {
-            step(Math.min(50, ts - physicsLast));
-            physicsLast = ts;
             requestAnimationFrame(physics);
+            const dt = Math.min(50, ts - physicsLast);
+            physicsLast = ts;
+            step(dt);
           };
           requestAnimationFrame(physics);
           animate(

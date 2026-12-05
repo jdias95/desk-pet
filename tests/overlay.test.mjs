@@ -19,7 +19,9 @@ const displays = [
   },
 ];
 
-let session, bounds;
+let session,
+  bounds,
+  hang = false;
 const notes = [],
   log = [];
 const desktop = {
@@ -40,6 +42,8 @@ const desktop = {
   window: {
     getOptions: async () => ({ options: {}, applied: { transparent: true } }),
     setBounds: async (b) => {
+      // A move Windows drops never answers.
+      if (hang) return new Promise(() => {});
       bounds = { ...bounds, ...b };
       log.push(`setBounds ${JSON.stringify(b)}`);
     },
@@ -141,6 +145,22 @@ describe("the floating pet", () => {
     assert.ok(bounds.x >= 1920);
     assert.equal(bounds.y, floorOf(displays[1]));
     assert.equal(page.stored("spot").screen.label, "Right");
+  });
+
+  it("moves again after the window drops a move", async () => {
+    const x0 = bounds.x;
+    press(x0 + 120, bounds.y + 200);
+    hang = true;
+    page.handlers["petbox:pointermove"]({ screenX: x0 + 300, screenY: 400 });
+    await page.frames(3);
+    hang = false;
+    page.skip(1500);
+    page.handlers["petbox:pointermove"]({ screenX: x0 + 400, screenY: 400 });
+    await page.frames(3);
+    assert.equal(bounds.x, x0 + 280);
+    page.handlers["petbox:pointerup"]({ screenX: x0 + 400, screenY: 400 });
+    await settle();
+    await page.frames(200);
   });
 
   it("notifies when Claude waits, and when a long turn is done", async () => {
