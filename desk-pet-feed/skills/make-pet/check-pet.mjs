@@ -66,6 +66,33 @@ export function problemsOf(spec) {
   const t = g.tail;
   if (t != null && (!HEX.test(t?.c) || !HEX.test(t?.tip)))
     out.push("tail needs c and tip as #rrggbb colours, or null");
+  const p = g.paws;
+  if (p !== undefined && p !== null && !HEX.test(p?.c))
+    out.push("paws needs c as a #rrggbb colour, or null");
+  const w = g.work,
+    H = size?.h ?? 30;
+  if (w !== undefined && (!w || typeof w !== "object" || Array.isArray(w)))
+    out.push("work needs an object of row numbers and rows");
+  else
+    for (const [key, row] of Object.entries(w ?? {})) {
+      if (!/^\d+$/.test(key) || Number(key) >= H) {
+        out.push(
+          `work row "${key}" needs to be a row number from 0 to ${H - 1}`,
+        );
+        continue;
+      }
+      if (typeof row !== "string" || row.length !== W) {
+        out.push(`work row "${key}" needs ${W} characters`);
+        continue;
+      }
+      const unknown = [...new Set(row)].filter(
+        (ch) => ch !== "." && !Object.hasOwn(pal, ch),
+      );
+      if (unknown.length)
+        out.push(
+          `work row "${key}" uses ${unknown.map((c) => `"${c}"`).join(", ")}, not in the palette`,
+        );
+    }
   const name = spec.pet?.name;
   if (name !== undefined && (typeof name !== "string" || !name.trim()))
     out.push("pet.name must be a non-empty string");
@@ -85,6 +112,8 @@ function preview(g) {
         if (rows[y + j]?.[x] !== undefined) rows[y + j][x] = "@";
   const lines = rows.map((r) => r.join(""));
   if (g.tail) lines[9 * k] += "  ~ tail";
+  for (const [y, row] of Object.entries(g.work ?? {}))
+    lines[y] += `  working: ${row}`;
   return lines.join("\n");
 }
 

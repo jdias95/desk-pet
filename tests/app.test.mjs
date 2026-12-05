@@ -49,6 +49,61 @@ describe("built-in pets", () => {
   });
 });
 
+// One frame's pixels, as a map from "x,y" to colour.
+function pixels(pet, tag, t) {
+  const px = new Map();
+  api.drawBuiltIn(
+    {
+      fillStyle: "",
+      clearRect: () => px.clear(),
+      fillRect(x, y, w, h) {
+        for (let yy = y; yy < y + h; yy++)
+          for (let xx = x; xx < x + w; xx++)
+            px.set(`${xx},${yy}`, this.fillStyle);
+      },
+    },
+    pet,
+    tag,
+    t,
+  );
+  return px;
+}
+const count = (px, colour) =>
+  [...px.values()].filter((c) => c === colour).length;
+
+describe("the working pose", () => {
+  const drawn = (over) =>
+    api.checkGrid({
+      ...cat.grid,
+      pal: { ...cat.grid.pal, z: "#123456" },
+      ...over,
+    });
+
+  it("taps the laptop with paws in the pet's colour, or none", () => {
+    const paws = pixels(drawn({ paws: { c: "#654321" } }), "work", 0),
+      none = pixels(drawn({ paws: null }), "work", 0),
+      plain = pixels(drawn({}), "work", 0);
+    assert.equal(count(paws, "#654321"), 8, "two 2 x 2 paws");
+    for (const [at, colour] of paws)
+      if (colour === "#654321") {
+        assert.notEqual(none.get(at), colour);
+        assert.equal(plain.get(at), cat.grid.pal.l, "light shade by default");
+      } else assert.equal(none.get(at), colour, at);
+  });
+
+  it("swaps in the pet's work rows only while working", () => {
+    const pet = drawn({ work: { 0: "z".repeat(32) } });
+    assert.equal(pet.work[0], "z".repeat(32));
+    assert.equal(pet.work[1], cat.grid.rows[1]);
+    assert.equal(count(pixels(pet, "work", 0), "#123456"), 32);
+    assert.equal(count(pixels(pet, "idle", 1), "#123456"), 0);
+  });
+
+  it("gives the built-in slime no paws", () => {
+    assert.equal(api.BUILT_IN.find((p) => p.id === "slime").paws, null);
+  });
+});
+
 describe("packs", () => {
   const pack = (files) => memoryFs(new Map(Object.entries(files)));
 
@@ -233,6 +288,18 @@ describe("making a pet", () => {
     assert.deepEqual(saved.pet, { name: "Hoot", kind: "Owl" });
     assert.deepEqual(Object.keys(saved.grid), ["pal", "rows", "eyes", "tail"]);
     assert.deepEqual(saved.grid.eyes, { y: 8, l: 8, r: 20, c: "#9fe8ff" });
+  });
+
+  it("keeps paws and only the work rows that change", async () => {
+    const { fs, files } = memoryFs(new Map());
+    const spec = JSON.parse(good);
+    const row = spec.grid.rows[3];
+    spec.grid.paws = null;
+    spec.grid.work = { 3: row, 4: ".".repeat(row.length) };
+    await api.savePet({ fs }, spec, "Hoot");
+    const saved = JSON.parse(files.get(`${PACKS}/hoot/pet.json`));
+    assert.equal(saved.grid.paws, null);
+    assert.deepEqual(saved.grid.work, { 4: ".".repeat(row.length) });
   });
 
   it("makes folder names from any name", () => {

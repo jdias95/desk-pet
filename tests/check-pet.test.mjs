@@ -52,6 +52,19 @@ const broken = (pet, k) => {
     "right eye off the face": withGrid({ eyes: { y, l, r: 13 * k + 1 } }),
     "a bad glow colour": withGrid({ eyes: { ...pet.grid.eyes, c: "blue" } }),
     "a tail without a tip": withGrid({ tail: { c: "#ffffff" } }),
+    "paws without a colour": withGrid({ paws: {} }),
+    "paws as a colour name": withGrid({ paws: { c: "pink" } }),
+    "work as a list": withGrid({ work: [pet.grid.rows[0]] }),
+    "a work row past the last": withGrid({
+      work: { [pet.grid.rows.length]: pet.grid.rows[0] },
+    }),
+    "a work row that is not a number": withGrid({
+      work: { top: pet.grid.rows[0] },
+    }),
+    "a short work row": withGrid({ work: { 0: pet.grid.rows[0].slice(1) } }),
+    "a work row with a letter not in the palette": withGrid({
+      work: { 0: "z".repeat(pet.grid.rows[0].length) },
+    }),
   };
 };
 
@@ -63,6 +76,19 @@ describe("the make-pet checker", () => {
     it(`passes a good ${size} pet, as the app does`, () => {
       assert.deepEqual(problemsOf(pet), []);
       assert.ok(appAccepts(pet.grid));
+    });
+
+    it(`passes ${size} paws and work rows, as the app does`, () => {
+      for (const over of [
+        { paws: null },
+        { paws: { c: "#123456" } },
+        { work: {} },
+        { work: { 0: pet.grid.rows[1], [15 * k - 1]: pet.grid.rows[0] } },
+      ]) {
+        const spec = { ...pet, grid: { ...pet.grid, ...over } };
+        assert.deepEqual(problemsOf(spec), [], JSON.stringify(over));
+        assert.ok(appAccepts(spec.grid), JSON.stringify(over));
+      }
     });
 
     it(`passes ${size} eyes at the edges of their limits, as the app does`, () => {

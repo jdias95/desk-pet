@@ -32,11 +32,16 @@ Ask what the pet is in one short message, unless they already said: what kind of
 ```
 
 - `rows` is exactly 30 strings of exactly 32 characters. `.` is see-through; every other character must be a key of `pal`.
-- `pal` maps single lowercase letters to `#rrggbb` colours. `o` is the dark outline, `#2b2233`: outline the whole body with it. Give `d`, a darker body shade (closed eyelids), and `l`, a light shade (paws on the laptop).
+- `pal` maps single lowercase letters to `#rrggbb` colours. `o` is the dark outline, `#2b2233`: outline the whole body with it. Give `d`, a darker body shade (closed eyelids), and `l`, a light shade (paws on the laptop, unless `paws` says otherwise).
 - The pet faces the viewer from the front and fills most of the grid: ears, horns or a hat in the top rows, feet on the last row. Keep a clear silhouette and 3 to 8 colours; there is room for shading, stripes, cheeks, a belly and a nose. It shows at 3 screen pixels per grid pixel. A symmetric pet is easiest to draw as the left 16 characters of each row, mirrored for the right.
 - Don't draw eyes. Desk Pet draws them as 4 x 4 squares at rows `y` to `y+3`, columns `l` to `l+3` and `r` to `r+3`, counting from 0. Put them on the face and keep those cells, and one cell around them, the face colour. `y` is 2 to 24, `l` 1 to 23, and `r` at least `l + 6` and at most 26. Add `"c": "#rrggbb"` to `eyes` only for glowing eyes, such as a robot's.
 - Don't draw a tail. For a pet with one, give `"tail": { "c": "#rrggbb", "tip": "#rrggbb" }` and Desk Pet wags it on the right side; otherwise `null`. The tail joins the body at column 29 on rows 21 to 23, so give a pet with a tail a body that reaches column 29 there, its outline in that column.
 - While working, Desk Pet puts a laptop over rows 22 to 29, columns 8 to 23, so keep the face above row 22.
+- Two paws tap the laptop's top edge while it works: 2 x 2 squares at columns 10 to 11 and 20 to 21, rows 20 to 23, in `l`. Make them match the body; a pet shouldn't grow limbs it doesn't have:
+  - `"paws": null` for a pet with no arms: a slime, a fish, a snake, a ghost.
+  - `"paws": { "c": "#rrggbb" }` when `l` is the wrong colour for them: a robot's metal or lights, a bird's wing tips.
+  - Leave `paws` out when `l` paws suit it.
+- If the working pose needs a different body, such as arms drawn at the sides that should be reaching for the laptop instead, give `"work"`: rows to swap in while it works, keyed by row number from 0, each a full row of the grid's width. Only the rows that change: `"work": { "18": "...", "19": "..." }`. Erase the arms where they rest and draw them reaching toward the paws, so the pet has the same number of limbs in every mood.
 - `speed` (10 to 300, pixels a second) is optional: a snail is slow, a puppy is quick.
 - Pets drawn earlier at 16 x 15 still load, with eyes 2 x 2 and every limit halved. Draw new pets at 32 x 30; to change an old one, redraw it at 32 x 30.
 
