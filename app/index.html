@@ -1898,9 +1898,20 @@ settings after adding or changing a pack.
             : "idle";
         }
 
+        // MCP tools reach the feed by their full names, mcp__<server>__<tool>, and
+        // a server added from claude.ai is named by an id, not a word. Shows the
+        // tool's own name in words, with its server when that name reads as one.
+        const MCP_TOOL = /^mcp__(.+?)__(.+)$/;
+        const OPAQUE_SERVER = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+        const toolLabel = (tool) => {
+          const m = MCP_TOOL.exec(tool);
+          if (!m) return tool;
+          const name = m[2].replace(/_+/g, " ").trim() || m[2];
+          return OPAQUE_SERVER.test(m[1]) ? name : `${name} (${m[1]})`;
+        };
         const describe = (a) =>
           a.status === "working" && a.tool
-            ? `Working: ${a.tool}`
+            ? `Working: ${toolLabel(a.tool)}`
             : a.status === "waiting"
               ? `Needs you${a.waitingFor ? `: ${a.waitingFor}` : ""}`
               : LABEL[a.status];
@@ -1927,7 +1938,7 @@ settings after adding or changing a pack.
         // The bubble's right-hand column: what the session is doing, and for how long.
         const statusLine = (a, now) =>
           a.status === "working"
-            ? `${a.tool ?? "Working"} · ${ago(now - (a.turnStartedAt ?? a.updatedAt))}`
+            ? `${a.tool ? toolLabel(a.tool) : "Working"} · ${ago(now - (a.turnStartedAt ?? a.updatedAt))}`
             : `${a.status === "waiting" ? "Needs you" : LABEL[a.status]} · ${ago(now - a.updatedAt)}`;
         // Idle sessions drop out of the list after two hours; the rest stay a day.
         const listed = (sessions, now) =>

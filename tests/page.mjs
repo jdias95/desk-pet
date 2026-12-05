@@ -28,6 +28,7 @@ const EXPOSED = [
   "alertText",
   "listed",
   "statusLine",
+  "toolLabel",
 ];
 
 // The page with everything but its script blanked out, so each character of the

@@ -673,6 +673,35 @@ describe("the bubble", () => {
       "Needs you · 2h",
     );
   });
+
+  it("names an MCP tool in words instead of by its full name", () => {
+    assert.equal(
+      api.toolLabel("mcp__claude-artifacts__publish_version"),
+      "publish version (claude-artifacts)",
+    );
+    assert.equal(
+      api.toolLabel("mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c__batch"),
+      "batch",
+    );
+    assert.equal(
+      api.toolLabel("mcp__ccd_turn__update_plan"),
+      "update plan (ccd_turn)",
+    );
+    assert.equal(api.toolLabel("Bash"), "Bash");
+    const now = Date.now();
+    assert.equal(
+      api.statusLine(
+        session({
+          status: "working",
+          tool: "mcp__claude-in-chrome__navigate",
+          turnStartedAt: now - MIN,
+          updatedAt: now,
+        }),
+        now,
+      ),
+      "navigate (claude-in-chrome) · 1m",
+    );
+  });
 });
 
 describe("the settings page", () => {
