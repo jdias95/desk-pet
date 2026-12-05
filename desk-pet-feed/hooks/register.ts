@@ -107,8 +107,12 @@ async function report(
   try {
     await writeActivity($, change);
   } catch (error: unknown) {
-    $.ui.status(`desk pet: cannot share activity: ${String(error)}`);
+    cannotShare($, error);
   }
+}
+
+function cannotShare($: EngineInterface, error: unknown): void {
+  $.ui.status(`desk pet: cannot share activity: ${String(error)}`);
 }
 
 async function writeActivity(
@@ -183,15 +187,19 @@ function pace($: EngineInterface): void {
 }
 
 async function heartbeat($: EngineInterface): Promise<void> {
-  if (current === null) {
-    return;
-  }
-
   try {
-    current = { ...current, aliveAt: await $.clock.now() };
+    const now = await $.clock.now();
+
+    // Read the activity after the clock: while it was asked, a turn may have
+    // finished or the session ended, and a stale copy would undo that.
+    if (current === null || beat === null) {
+      return;
+    }
+
+    current = { ...current, aliveAt: now };
     await save($, current);
   } catch (error: unknown) {
-    $.ui.status(`desk pet: cannot share activity: ${String(error)}`);
+    cannotShare($, error);
   }
 }
 
