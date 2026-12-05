@@ -734,6 +734,8 @@
             },
             eyes: { y: 8, l: 8, r: 20 },
             tail: { c: "#f0a04b", tip: "#cf7f30" },
+            // Front legs sit behind the laptop.
+            arms: false,
             grid: [
               "...oo......................oo...",
               "...ofo....................ofo...",
@@ -780,6 +782,8 @@
             },
             eyes: { y: 8, l: 8, r: 20 },
             tail: { c: "#e8692c", tip: "#fff3e6" },
+            // Front legs sit behind the laptop.
+            arms: false,
             grid: [
               "..o..........................o..",
               "..oo........................oo..",
@@ -830,6 +834,7 @@
             tail: null,
             // No arms drawn: red fingertip lights, like its antenna.
             paws: { c: "#ff6b6b" },
+            arms: false,
             grid: [
               "..............oooo..............",
               ".............orrrro.............",
@@ -878,6 +883,7 @@
             tail: null,
             // A slime has no limbs to type with.
             paws: null,
+            arms: false,
             grid: [
               "................................",
               "................................",
@@ -927,6 +933,8 @@
             },
             eyes: { y: 9, l: 8, r: 20 },
             tail: { c: "#c98a4b", tip: "#fff4e2" },
+            // Front legs sit behind the laptop.
+            arms: false,
             grid: [
               "................................",
               "................................",
@@ -2149,7 +2157,7 @@ settings after adding or changing a pack.
             eyes: p.eyes,
             tail: p.tail,
             ...("paws" in p ? { paws: p.paws } : {}),
-            arms: p.arms ?? false,
+            arms: p.arms,
           },
         });
         const DRAW_EXAMPLES = [

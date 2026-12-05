@@ -117,6 +117,10 @@ describe("the working pose", () => {
     );
   });
 
+  it("says of every built-in pet whether it has arms", () => {
+    for (const pet of api.BUILT_IN) assert.equal(pet.arms, false, pet.id);
+  });
+
   it("gives the built-in slime no paws", () => {
     assert.equal(api.BUILT_IN.find((p) => p.id === "slime").paws, null);
   });
