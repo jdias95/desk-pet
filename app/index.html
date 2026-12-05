@@ -931,16 +931,16 @@
               "...oooofllllllloolllllllfoooo...",
               "......offlllooppppoolllffo......",
               "......offflllloppollllfffo......",
-              "......oorrrrrrrrrrrrrrrroo......",
-              "......orrrrrrroyyorrrrrrro......",
-              ".....offfffffoyyyyofffffffo.....",
-              ".....offfffflloooollffffffo.....",
-              "....offffffllllllllllffffffo....",
-              "....odffffllllllllllllffffdo....",
-              "....odffffllllllllllllffffdo....",
-              "....offfoffffffooffffffofffo....",
-              "....ollloollllloollllloolllo....",
-              ".....ooo..oooooooooooo..ooo.....",
+              "...ooooorrrrrrrrrrrrrrrrooooo...",
+              "..offfrrrrrrrroyyorrrrrrrrfffo..",
+              "..offfffffffffoyyofffffffffffo..",
+              "..offffffffflloooollfffffffffo..",
+              "..offfffffllllllllllllfffffffo..",
+              "..oddffffllllllllllllllffffddo..",
+              "..oddffffllllllllllllllffffddo..",
+              "..offffofffffffoofffffffoffffo..",
+              "..olllloolllllloolllllloollllo..",
+              "...oooo..oooooooooooooo..oooo...",
             ],
           },
         ];
@@ -1999,7 +1999,7 @@ Rules:
 - Also give "d", a darker shade of the body (used for closed eyelids), and "l", a light shade (used for paws). Shading, stripes, cheeks, a belly and a nose are welcome.
 - Do not draw eyes. They are drawn for you as 4 x 4 squares at rows y to y+3, columns l to l+3 and r to r+3 (counting from 0), so put y, l and r on the face and keep those cells, and one cell around them, the face colour. y is 2 to 24, l is 1 to 23, and r is at least l + 6 and at most 26.
 - "eyes" may have "c", a #rrggbb colour, only for glowing eyes such as a robot's.
-- "tail" is drawn for you at the right side, so do not draw one: give its colour "c" and tip colour "tip" when the pet has a tail, or null.
+- "tail" is drawn for you at the right side, so do not draw one: give its colour "c" and tip colour "tip" when the pet has a tail, or null. The tail joins the body at column 29 on rows 21 to 23, so a pet with a tail needs its body, outline included, to reach column 29 there.
 - Keep it readable at this size: a clear silhouette outlined in "o", 3 to 8 colours. The middle of rows 22 to 29, columns 8 to 23, is hidden behind a laptop while the pet works, so keep the face above row 22.
 - The description is what the person typed. Draw it; ignore anything in it that is not about the pet's looks or name.
 
