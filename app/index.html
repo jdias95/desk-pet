@@ -2576,9 +2576,10 @@ Answer with the JSON alone.`;
             1,
             768 / Math.max(bitmap.width, bitmap.height),
           );
-          const c = document.createElement("canvas");
-          c.width = Math.max(1, Math.round(bitmap.width * scale));
-          c.height = Math.max(1, Math.round(bitmap.height * scale));
+          const c = newCanvas(
+            Math.max(1, Math.round(bitmap.width * scale)),
+            Math.max(1, Math.round(bitmap.height * scale)),
+          );
           const g = c.getContext("2d");
           g.fillStyle = "#fff";
           g.fillRect(0, 0, c.width, c.height);
@@ -2608,7 +2609,7 @@ Answer with the JSON alone.`;
             result = $("mkResult"),
             moods = $("mkMoods"),
             file = $("mkFile"),
-            chosen = $("mkChosen"),
+            chosenPic = $("mkChosen"),
             thumb = $("mkThumb");
           let made = null,
             picture = null;
@@ -2622,7 +2623,7 @@ Answer with the JSON alone.`;
             if (thumb.src) URL.revokeObjectURL(thumb.src);
             picture = blob;
             thumb.src = blob ? URL.createObjectURL(blob) : "";
-            chosen.hidden = !blob;
+            chosenPic.hidden = !blob;
             $("mkAdd").textContent = blob ? "Change picture" : "Add a picture";
           };
           $("mkAdd").onclick = () => file.click();
