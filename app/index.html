@@ -2235,12 +2235,13 @@ settings after adding or changing a pack.
           if (st) render(st);
           fitWindow(desktop, st?.overlay === "granted");
           setAppIcon(desktop);
-          if (st?.["full-access"] === "granted") enablePackTools(desktop);
-          if (st?.["full-access"] === "granted")
+          if (st?.["full-access"] === "granted") {
+            enablePackTools(desktop);
             pollSessions(desktop, (sessions) => {
               liveMood = moodOf(sessions);
               showMood();
             });
+          }
           act.hidden = false;
           act.textContent = "Start floating";
           note.textContent =
