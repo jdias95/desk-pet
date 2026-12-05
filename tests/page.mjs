@@ -10,6 +10,7 @@ const EXPOSED = [
   "bakeBuiltIn",
   "drawBuiltIn",
   "checkGrid",
+  "warningsOf",
   "loadPack",
   "roster",
   "views",

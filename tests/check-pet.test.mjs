@@ -216,6 +216,19 @@ describe("the make-pet checker's warnings", () => {
     assert.ok(d && l);
   });
 
+  it("match the app's, which asks Claude to fix them in Make a pet", () => {
+    const specs = [
+      large,
+      good,
+      grid({}, [[10, 21, "d"]]),
+      grid({ eyes: { y: 20, l: 8, r: 20 } }),
+      grid({}, [[22, 29, "f"]]),
+      grid({}, [[10, 30, "f"]]),
+    ];
+    for (const spec of specs)
+      assert.deepEqual(api.warningsOf(spec.grid), warningsOf(spec));
+  });
+
   it("prints its warnings under the preview, and still exits 0", () => {
     const out = execFileSync(
       process.execPath,

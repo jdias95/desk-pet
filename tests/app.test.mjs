@@ -276,6 +276,57 @@ describe("making a pet", () => {
     assert.equal(tries, 2);
   });
 
+  // The example cat with its brow marks two pixels tall: nothing worth a look.
+  const clean = JSON.stringify({
+    pet: { name: "Hoot", kind: "Owl" },
+    grid: {
+      ...cat.grid,
+      rows: cat.grid.rows.map((r, i) =>
+        i === 6 ? "...offffffffdfdffdfdffffffffo..." : r,
+      ),
+    },
+  });
+  const answers = (...texts) => {
+    const asked = [];
+    const sample = async (talk) => {
+      asked.push(structuredClone(talk));
+      return { text: texts[asked.length - 1] };
+    };
+    return { asked, sample };
+  };
+
+  it("asks once, when the drawing has nothing worth a look", async () => {
+    assert.deepEqual(api.warningsOf(JSON.parse(clean).grid), []);
+    const { asked, sample } = answers(clean);
+    const made = await api.drawPet(sample, "an owl");
+    assert.equal(asked.length, 1);
+    assert.deepEqual(made.warnings, []);
+  });
+
+  it("asks again with the warnings, and keeps the better drawing", async () => {
+    const { asked, sample } = answers(good, clean);
+    const made = await api.drawPet(sample, "an owl");
+    assert.equal(asked.length, 2);
+    assert.match(
+      asked[1].at(-1).content,
+      /^That works, but it is worth another look: 2 lone pixels/,
+    );
+    assert.deepEqual(made.warnings, []);
+    assert.equal(made.spec.grid.rows[6], JSON.parse(clean).grid.rows[6]);
+  });
+
+  it("keeps the first drawing when the second is broken or worse", async () => {
+    const worse = JSON.parse(good);
+    worse.grid.rows = worse.grid.rows.map((r, i) =>
+      i === 10 ? r.slice(0, 30) + "f." : r,
+    );
+    for (const second of ["no", JSON.stringify(worse)]) {
+      const made = await api.drawPet(answers(good, second).sample, "an owl");
+      assert.equal(made.spec.grid.rows[10], cat.grid.rows[10], second);
+      assert.equal(made.warnings.length, 1, second);
+    }
+  });
+
   it("saves to a free folder, keeping only the pet file's fields", async () => {
     const { fs, files } = memoryFs(new Map([[`${PACKS}/hoot/pet.json`, "{}"]]));
     const spec = JSON.parse(good);
