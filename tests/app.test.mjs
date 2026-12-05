@@ -286,6 +286,28 @@ describe("making a pet", () => {
     );
   });
 
+  it("sends an optional picture with every ask, and only then", async () => {
+    const opts = [];
+    const sample = async (talk, o) => {
+      opts.push(o);
+      return {
+        text: opts.length === 1 ? "no" : good,
+      };
+    };
+    const picture = { picture: true };
+    await api.drawPet(sample, "", picture);
+    assert.equal(opts.length, 2);
+    for (const o of opts) assert.deepEqual(o.images, [picture]);
+
+    const plain = [];
+    await api.drawPet(async (talk, o) => {
+      plain.push({ talk, o });
+      return { text: good };
+    }, "an owl");
+    assert.equal(plain[0].o.images, undefined);
+    assert.doesNotMatch(plain[0].talk[0].content, /attached picture/);
+  });
+
   it("gives up after two answers", async () => {
     let tries = 0;
     await assert.rejects(

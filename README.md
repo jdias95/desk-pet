@@ -33,7 +33,7 @@ The mod also brings the `make-pet` skill: ask Claude Code to make you a desk pet
 The app reads the mod's files, which needs the desktop app's "full-access" permission. Claude grants that only to an artifact from your own organization, so publish your own copy:
 
 1. Download [`app/index.html`](app/index.html).
-2. In the Claude desktop app, attach it to a chat and ask: "Publish this file as an artifact called Desk Pet, with the desktop and sample capabilities."
+2. In the Claude desktop app, attach it to a chat and ask: "Publish this file as an artifact called Desk Pet, with the desktop capability and the sample capability with images." Images let Make a pet draw from a picture you add; without them it draws from words alone.
 3. In the artifact's menu, choose Install as app. Open the app and press Start floating, then allow what it asks for.
 
 Each new version you publish asks for its permissions again, so press Start floating after an update.
