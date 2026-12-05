@@ -2079,8 +2079,8 @@ settings after adding or changing a pack.
         const showMood = () => {
           $("say").textContent = LABEL[shownMood()];
           const on = previewing() ? previewMood : null;
-          for (const t of $("states").children ?? [])
-            t.setAttribute?.("aria-pressed", String(t.dataset?.mood === on));
+          for (const t of $("states").children)
+            t.setAttribute("aria-pressed", String(t.dataset.mood === on));
         };
         // A tile: an animated pet with a name and a line under it. A button
         // tile is pressed when picked; onPick runs after its row marks it.
@@ -2137,10 +2137,9 @@ settings after adding or changing a pack.
 
         function showPage(desktop, inApp) {
           animate($("big"), chosen, () => TAG_OF_MOOD[shownMood()]);
-          showMood();
           $("states").append(
-            ...MOODS.map((m) =>
-              tile({
+            ...MOODS.map((m) => {
+              const t = tile({
                 spriteOf: chosen,
                 tagOf: () => TAG_OF_MOOD[m.id],
                 title: LABEL[m.id],
@@ -2153,13 +2152,12 @@ settings after adding or changing a pack.
                   previewTimer = setTimeout(showMood, PREVIEW_MS + 50);
                   showMood();
                 },
-              }),
-            ),
+              });
+              t.dataset.mood = m.id;
+              return t;
+            }),
           );
-          MOODS.forEach((m, i) => {
-            const t = $("states").children[i];
-            if (t?.dataset) t.dataset.mood = m.id;
-          });
+          showMood();
           renderPets();
           setUpAlerts(inApp ? desktop : null);
           setUpSleep();

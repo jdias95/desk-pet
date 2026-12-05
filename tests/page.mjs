@@ -85,6 +85,7 @@ export async function loadPage({
         },
       },
       attrs: {},
+      dataset: {},
       hidden: id === "bubble",
       textContent: "",
       className: "",
