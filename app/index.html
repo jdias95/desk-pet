@@ -3200,7 +3200,6 @@ Answer with the JSON alone.`;
             store.set("pet", pet.id);
             sprite = pet;
             layout();
-            trayTip = "";
             setTray();
           };
           const petMenu = () => ({
@@ -3231,7 +3230,8 @@ Answer with the JSON alone.`;
               .register(SHORTCUT, () => (visible ? hide() : show()))
               .catch((e) => console.warn(`Shortcut: ${e.message}`));
           // The tray icon shows the pet you chose; the app's own icon stays fixed.
-          let trayTip = "";
+          // The tray is set again only when its key (tip, pet, sessions) changes.
+          let trayKey = "";
           const setTray = () => {
             if (perms["menu-bar"] !== "granted") return;
             const tip = `${sprite.name}: ${LABEL[mood]}`;
@@ -3240,8 +3240,8 @@ Answer with the JSON alone.`;
               .slice(0, 6)
               .map((a) => `${a.project}: ${describe(a)}`.slice(0, 70));
             const key = [tip, sprite.id, ...rows].join("\n");
-            if (key === trayTip) return;
-            trayTip = key;
+            if (key === trayKey) return;
+            trayKey = key;
             desktop.tray
               .set({
                 icon: iconUrl(32, true, sprite),
