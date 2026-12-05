@@ -37,6 +37,7 @@
         --bg: light-dark(#eef3f7, #141a2e);
         --bar: light-dark(#e1ecf3, #1a2240);
         --rule: light-dark(#1f1a2b1f, #eef0fb24);
+        --field: light-dark(#1f1a2b4d, #eef0fb4d);
       }
       :root[data-theme="light"] {
         color-scheme: light;
@@ -213,7 +214,7 @@
         gap: 10px;
         align-items: center;
         background: var(--card);
-        border: 2px solid var(--rule);
+        border: 1px solid var(--field);
         border-radius: 8px;
         padding: 8px;
         cursor: pointer;
@@ -229,6 +230,7 @@
       .tile[aria-pressed="true"] {
         background: var(--pick);
         border-color: var(--accent);
+        box-shadow: inset 0 0 0 1px var(--accent);
       }
       .tile canvas {
         width: 48px;
@@ -474,7 +476,7 @@
       input:not([type]) {
         font: inherit;
         width: 100%;
-        border: 2px solid var(--line);
+        border: 1px solid var(--field);
         border-radius: 6px;
         background: var(--card);
         color: var(--ink);
@@ -504,7 +506,7 @@
         font: inherit;
         font-size: 15px;
         min-height: 34px;
-        border: 2px solid var(--line);
+        border: 1px solid var(--field);
         border-radius: 6px;
         background: var(--card);
         color: var(--ink);
@@ -2014,10 +2016,20 @@ settings after adding or changing a pack.
         }
 
         // ---------- Page mode: preview, install and setup ----------
+        // A picked mood shows in the header for a while, then the live one
+        // (what Claude is doing, polled every few seconds) takes over again.
+        const PREVIEW_MS = 15000;
         let previewMood = "idle",
-          liveMood = null;
+          liveMood = null,
+          previewUntil = 0,
+          previewTimer = 0;
+        const previewing = () => !liveMood || Date.now() < previewUntil;
+        const shownMood = () => (previewing() ? previewMood : liveMood);
         const showMood = () => {
-          $("say").textContent = LABEL[liveMood ?? previewMood];
+          $("say").textContent = LABEL[shownMood()];
+          const on = previewing() ? previewMood : null;
+          for (const t of $("states").children ?? [])
+            t.setAttribute?.("aria-pressed", String(t.dataset?.mood === on));
         };
         // A tile: an animated pet with a name and a line under it. A button
         // tile is pressed when picked; onPick runs after its row marks it.
@@ -2073,7 +2085,7 @@ settings after adding or changing a pack.
         }
 
         function showPage(desktop, inApp) {
-          animate($("big"), chosen, () => TAG_OF_MOOD[liveMood ?? previewMood]);
+          animate($("big"), chosen, () => TAG_OF_MOOD[shownMood()]);
           showMood();
           $("states").append(
             ...MOODS.map((m) =>
@@ -2085,12 +2097,18 @@ settings after adding or changing a pack.
                 pressed: m.id === previewMood,
                 onPick: () => {
                   previewMood = m.id;
-                  liveMood = null;
+                  previewUntil = Date.now() + PREVIEW_MS;
+                  clearTimeout(previewTimer);
+                  previewTimer = setTimeout(showMood, PREVIEW_MS + 50);
                   showMood();
                 },
               }),
             ),
           );
+          MOODS.forEach((m, i) => {
+            const t = $("states").children[i];
+            if (t?.dataset) t.dataset.mood = m.id;
+          });
           renderPets();
           setUpAlerts(inApp ? desktop : null);
           setUpSleep();
@@ -2132,11 +2150,11 @@ settings after adding or changing a pack.
             note = $("note"),
             perms = $("perms");
           const WHY = {
-            overlay: "float above other windows",
-            "full-access": "read what Claude Code is doing, and your pets",
-            "menu-bar": "tray icon",
-            notifications: "notifications when Claude needs you",
-            shortcuts: `${SHORTCUT} to hide and show`,
+            overlay: "Float above other windows",
+            "full-access": "Read what Claude Code is doing, and your pets",
+            "menu-bar": "Tray icon",
+            notifications: "Notifications when Claude needs you",
+            shortcuts: `${SHORTCUT} to hide and show the pet`,
           };
           const render = (st) => {
             perms.hidden = false;
@@ -2188,7 +2206,7 @@ settings after adding or changing a pack.
               render(got);
               if (got.overlay !== "granted") {
                 note.textContent =
-                  'Floating needs the "float above other windows" permission.';
+                  'Floating needs the "Float above other windows" permission.';
                 offerManage(desktop);
                 return;
               }
@@ -2482,7 +2500,7 @@ Answer with the JSON alone.`;
               const st = await desktop.permissions.request(["full-access"]);
               if (st["full-access"] !== "granted") {
                 note.textContent =
-                  'Keeping a pet needs the "read what Claude Code is doing, and your pets" permission.';
+                  'Keeping a pet needs the "Read what Claude Code is doing, and your pets" permission.';
                 return;
               }
               store.set("pet", await savePet(desktop, made.spec, petName));
@@ -3049,7 +3067,7 @@ Answer with the JSON alone.`;
             feedError =
               perms["full-access"] === "unavailable"
                 ? "This copy cannot read activity. Settings says how to get your own."
-                : 'Allow "read what Claude Code is doing" in Settings.';
+                : 'Allow "Read what Claude Code is doing" in Settings.';
             return;
           }
           // The first poll only learns where things stand; later ones raise alerts.
