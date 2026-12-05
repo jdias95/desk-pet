@@ -23,22 +23,20 @@
     />
     <style>
       /* VOICE: cozy and playful, a small friend, never noisy.
-   IDEA: a windowsill where the pet lives before it hops onto your desktop.
-   PICTURE: the chosen pet, large, on a wooden sill under a window of sky.
-   COLOUR and TYPE: sky wall, warm wood, ginger accents; Silkscreen titles, Nunito text.
-   LAYOUT: scene, pet chooser, moods, setup; overlay mode shows only the pet. */
+   IDEA: an ordinary settings window, with the pet keeping you company in its header.
+   COLOUR and TYPE: pale sky, white cards, ginger accents; Silkscreen for the name, Nunito text.
+   LAYOUT: a header that drags the window, then cards of setting rows; overlay mode shows only the pet. */
       :root {
         color-scheme: light dark;
-        --wall: light-dark(#cde7f2, #17213a);
-        --sky: light-dark(#eaf7ff, #0d1426);
-        --wood: light-dark(#9a6440, #5c3b27);
-        --wood2: light-dark(#b97b50, #76492f);
         --ink: light-dark(#1f1a2b, #eef0fb);
         --soft: light-dark(#4a4560, #b6bbd6);
         --card: light-dark(#ffffff, #222b48);
         --pick: light-dark(#ffe6cf, #3a3150);
         --accent: light-dark(#c9531c, #ffb070);
         --line: light-dark(#1f1a2b, #eef0fb);
+        --bg: light-dark(#eef3f7, #141a2e);
+        --bar: light-dark(#e1ecf3, #1a2240);
+        --rule: light-dark(#1f1a2b1f, #eef0fb24);
       }
       :root[data-theme="light"] {
         color-scheme: light;
@@ -46,13 +44,16 @@
       :root[data-theme="dark"] {
         color-scheme: dark;
       }
+      [hidden] {
+        display: none !important;
+      }
       * {
         box-sizing: border-box;
         min-width: 0;
       }
       body {
         margin: 0;
-        background: var(--wall);
+        background: var(--bg);
         color: var(--ink);
         font:
           16px/1.55 Nunito,
@@ -61,113 +62,130 @@
         overflow-x: clip;
       }
       h1,
-      h2,
       .px {
         font-family: Silkscreen, ui-monospace, monospace;
         font-weight: 400;
       }
-      h1 {
-        font-size: clamp(32px, 6vw, 48px);
-        line-height: 1.05;
-        margin: 28px 0 8px;
-      }
-      h2 {
-        font-size: 20px;
-        margin: 36px 0 12px;
-      }
-      .page {
-        max-width: 880px;
-        margin: 0 auto;
-        padding: clamp(20px, 4vw, 48px) max(5vw, 16px);
-      }
-      .scene {
-        position: relative;
-        height: 330px;
-        border-radius: 6px;
-        overflow: hidden;
-        background: var(--wall);
-        border: 3px solid var(--line);
-      }
-      .win {
-        position: absolute;
-        left: 50%;
-        top: 22px;
-        width: min(70%, 420px);
-        height: 200px;
-        transform: translateX(-50%);
-        background: linear-gradient(var(--sky), light-dark(#bfe3ff, #1b2a52));
-        border: 10px solid var(--wood2);
-        box-shadow: inset 0 0 0 3px var(--line);
-      }
-      .win::before {
-        content: "";
-        position: absolute;
-        left: 50%;
+      /* Settings mode: an app header that drags the window, then settings in
+   grouped cards of rows, label on the left and its control on the right. */
+      .bar {
+        position: sticky;
         top: 0;
-        bottom: 0;
-        width: 8px;
-        margin-left: -4px;
-        background: var(--wood2);
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 20px;
+        background: var(--bar);
+        border-bottom: 1px solid var(--rule);
+        user-select: none;
+        app-region: drag;
+        -webkit-app-region: drag;
       }
-      .win i {
-        position: absolute;
-        width: 46px;
-        height: 14px;
-        border-radius: 8px;
-        background: light-dark(#fff, #2c3a66);
+      .bar button {
+        app-region: no-drag;
+        -webkit-app-region: no-drag;
       }
-      .sill {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 86px;
-        background: var(--wood);
-        border-top: 12px solid var(--wood2);
+      body.overlay .bar {
+        display: none;
       }
       #big {
-        position: absolute;
-        left: 50%;
-        bottom: 60px;
-        transform: translateX(-50%);
+        width: 40px;
+        height: 40px;
+        flex: none;
         image-rendering: pixelated;
-        width: 180px;
-        height: 180px;
         object-fit: contain;
       }
-      .say {
-        position: absolute;
-        left: calc(50% + 70px);
-        bottom: 200px;
-        background: var(--card);
-        border: 3px solid var(--line);
-        padding: 6px 10px;
+      .bar h1 {
+        font-size: 18px;
+        line-height: 1.1;
+        margin: 0;
+      }
+      .bar .sub {
+        display: block;
         font-size: 13px;
+        color: var(--soft);
+      }
+      .say {
+        margin-left: auto;
+        font-size: 11px;
+        padding: 2px 8px;
+        border: 2px solid var(--line);
+        background: var(--card);
         white-space: nowrap;
       }
-      .lead {
+      .page {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 4px 20px 32px;
+      }
+      h2 {
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
         color: var(--soft);
-        font-size: 17px;
-        max-width: 60ch;
-        margin: 0 0 20px;
+        margin: 24px 4px 8px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--rule);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .card.pad {
+        padding: 14px 16px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+        min-height: 56px;
+        padding: 10px 16px;
+        border-top: 1px solid var(--rule);
+      }
+      .row:first-child {
+        border-top: 0;
+      }
+      label.row {
+        cursor: pointer;
+      }
+      .txt {
+        flex: 1 1 220px;
+      }
+      .txt b {
+        display: block;
+      }
+      .txt small {
+        display: block;
+        font-size: 13px;
+        line-height: 1.4;
+        color: var(--soft);
+      }
+      .btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
       }
       .go {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
+        gap: 10px;
         align-items: center;
-        margin: 24px 0 8px;
+        margin: 14px 0 4px;
       }
       button {
         font: inherit;
         font-weight: 800;
-        min-height: 44px;
-        padding: 0 20px;
-        border: 3px solid var(--line);
+        min-height: 38px;
+        padding: 0 16px;
+        border: 2px solid var(--line);
         background: var(--accent);
         color: light-dark(#fff, #1f1a2b);
         cursor: pointer;
-        box-shadow: 4px 4px 0 var(--line);
+        box-shadow: 3px 3px 0 var(--line);
       }
       button.ghost {
         background: var(--card);
@@ -175,7 +193,7 @@
       }
       button:active {
         transform: translate(2px, 2px);
-        box-shadow: 2px 2px 0 var(--line);
+        box-shadow: 1px 1px 0 var(--line);
       }
       button:focus-visible {
         outline: 3px solid var(--accent);
@@ -183,20 +201,21 @@
       }
       #note {
         color: var(--soft);
-        margin: 0;
+        font-weight: 400;
       }
       .grid {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-        gap: 12px;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 10px;
       }
       .tile {
         display: flex;
         gap: 10px;
         align-items: center;
         background: var(--card);
-        border: 3px solid var(--line);
-        padding: 10px;
+        border: 2px solid var(--rule);
+        border-radius: 8px;
+        padding: 8px;
         cursor: pointer;
         text-align: left;
         color: inherit;
@@ -204,12 +223,16 @@
         min-height: 0;
         font-weight: 400;
       }
+      div.tile {
+        cursor: default;
+      }
       .tile[aria-pressed="true"] {
         background: var(--pick);
+        border-color: var(--accent);
       }
       .tile canvas {
-        width: 54px;
-        height: 54px;
+        width: 48px;
+        height: 48px;
         image-rendering: pixelated;
         flex: none;
         object-fit: contain;
@@ -224,7 +247,7 @@
       .tools {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
+        gap: 10px;
         align-items: center;
         margin-top: 14px;
       }
@@ -237,16 +260,18 @@
       .perms {
         list-style: none;
         padding: 0;
-        margin: 0 0 20px;
-        display: grid;
-        gap: 6px;
+        margin: 0;
+        border-top: 1px solid var(--rule);
       }
       .perms li {
         display: flex;
         justify-content: space-between;
         gap: 12px;
-        border-bottom: 2px dashed light-dark(#1f1a2b33, #eef0fb33);
-        padding: 6px 0;
+        padding: 8px 16px;
+        font-size: 14px;
+      }
+      .perms li + li {
+        border-top: 1px solid var(--rule);
       }
       .perms em {
         font-style: normal;
@@ -256,7 +281,10 @@
       .foot {
         font-size: 14px;
         color: var(--soft);
-        margin-top: 28px;
+        margin: 0;
+      }
+      .foot + .foot {
+        margin-top: 10px;
       }
       code {
         font-size: 14px;
@@ -390,27 +418,52 @@
       #speech[hidden] {
         display: none;
       }
-      .opts {
-        display: grid;
-        gap: 4px;
-      }
-      .opts label {
-        display: flex;
-        gap: 12px;
-        align-items: center;
-        min-height: 44px;
-        cursor: pointer;
-      }
-      .opts input {
-        width: 22px;
-        height: 22px;
-        accent-color: var(--accent);
+      input.switch {
+        appearance: none;
+        position: relative;
         flex: none;
+        width: 44px;
+        height: 24px;
+        margin: 0;
+        border-radius: 12px;
+        background: light-dark(#c4c8d4, #4a5272);
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      input.switch::before {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 2px #0005;
+        transition: transform 0.15s;
+      }
+      input.switch:checked {
+        background: var(--accent);
+      }
+      input.switch:checked::before {
+        transform: translateX(20px);
+      }
+      input.switch:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
       }
       .hint {
         color: var(--soft);
         margin: 0 0 12px;
         max-width: 60ch;
+      }
+      .note {
+        font-size: 14px;
+        color: var(--soft);
+        margin: 8px 4px 0;
+      }
+      .note:empty {
+        display: none;
       }
       .field {
         display: block;
@@ -421,15 +474,16 @@
       input:not([type]) {
         font: inherit;
         width: 100%;
-        max-width: 520px;
-        border: 3px solid var(--line);
+        border: 2px solid var(--line);
+        border-radius: 6px;
         background: var(--card);
         color: var(--ink);
         padding: 8px 10px;
         resize: vertical;
       }
       textarea:focus-visible,
-      input:not([type]):focus-visible {
+      input:not([type]):focus-visible,
+      select:focus-visible {
         outline: 3px solid var(--accent);
         outline-offset: 2px;
       }
@@ -440,28 +494,22 @@
       #mkMoods {
         margin-top: 8px;
       }
-      .opts select {
+      #mkNote {
+        margin: 10px 0 0;
+      }
+      #mkNote:empty {
+        display: none;
+      }
+      .row select {
         font: inherit;
-        font-size: 16px;
-        min-height: 36px;
+        font-size: 15px;
+        min-height: 34px;
         border: 2px solid var(--line);
+        border-radius: 6px;
         background: var(--card);
         color: var(--ink);
         padding: 0 6px;
-      }
-      @media (max-width: 600px) {
-        .scene {
-          height: 290px;
-        }
-        #big {
-          width: 150px;
-          height: 150px;
-        }
-        .say {
-          left: auto;
-          right: 12px;
-          bottom: 190px;
-        }
+        cursor: pointer;
       }
       @media (prefers-reduced-motion: reduce) {
         button:active {
@@ -471,30 +519,30 @@
     </style>
   </head>
   <body>
+    <header class="bar" id="bar">
+      <canvas id="big" width="18" height="18" aria-hidden="true"></canvas>
+      <div>
+        <h1>Desk Pet</h1>
+        <span class="sub">Settings</span>
+      </div>
+      <span class="say px" id="say" title="The mood the pet is in">Idle</span>
+    </header>
     <main class="page" id="page">
-      <div class="scene" aria-hidden="true">
-        <div class="win">
-          <i style="left: 14%; top: 30%"></i
-          ><i style="left: 62%; top: 52%; width: 60px"></i>
+      <h2>Floating</h2>
+      <div class="card">
+        <div class="row">
+          <div class="txt">
+            <b>Your pet on the desktop</b>
+            <small id="note" role="status">Loading…</small>
+          </div>
+          <div class="btns">
+            <button id="act" hidden></button
+            ><button id="act2" class="ghost" hidden></button>
+          </div>
         </div>
-        <div class="sill"></div>
-        <canvas id="big" width="18" height="18"></canvas>
-        <div class="say px" id="say">Idle</div>
+        <ul class="perms" id="perms" hidden></ul>
       </div>
-      <h1>Desk Pet</h1>
-      <p class="lead">
-        A pixel pet that lives on top of your other windows and shows what
-        Claude Code is doing: it works when Claude works, waves when Claude
-        needs you, wanders about when things are quiet, and naps when nothing is
-        happening.
-      </p>
-      <div class="go">
-        <button id="act" hidden></button
-        ><button id="act2" class="ghost" hidden></button>
-      </div>
-      <p id="note" role="status">Loading…</p>
-      <ul class="perms" id="perms" hidden></ul>
-      <p class="hint" id="ownCopy" hidden>
+      <p class="note" id="ownCopy" hidden>
         This copy of Desk Pet cannot be allowed to read your files, which
         happens when it comes from someone outside your organization. The pet
         still floats, but to see what Claude is doing, publish your own copy:
@@ -506,115 +554,138 @@
           >github.com/jdias95/desk-pet</a
         >.
       </p>
-      <h2>Pets</h2>
-      <div class="grid" id="pets"></div>
-      <div class="tools" id="tools" hidden>
-        <button id="folder" class="ghost">Open pets folder</button
-        ><button id="reload" class="ghost">Reload pets</button>
+      <h2>Pet</h2>
+      <div class="card pad">
+        <div class="grid" id="pets"></div>
+        <div class="tools" id="tools" hidden>
+          <button id="folder" class="ghost">Open pets folder</button
+          ><button id="reload" class="ghost">Reload pets</button>
+        </div>
+        <ul class="problems" id="problems" hidden></ul>
       </div>
-      <ul class="problems" id="problems" hidden></ul>
       <section id="maker" hidden>
         <h2>Make a pet</h2>
-        <p class="hint">
-          Describe a pet and Claude draws it in pixels. It gets every mood and
-          the walk of the pets above.
-        </p>
-        <label class="field" for="mkDesc">Your pet</label>
-        <textarea
-          id="mkDesc"
-          rows="2"
-          maxlength="300"
-          placeholder="a sleepy blue owl with a red scarf"
-        ></textarea>
-        <div class="go"><button id="mkGo" type="button">Draw it</button></div>
-        <p id="mkNote" class="hint" role="status"></p>
-        <div id="mkResult" hidden>
-          <div class="grid" id="mkMoods"></div>
-          <label class="field" for="mkName">Name</label>
-          <input id="mkName" maxlength="40" autocomplete="off" />
+        <div class="card pad">
+          <p class="hint">
+            Describe a pet and Claude draws it in pixels, with every mood and
+            the walk of the pets above.
+          </p>
+          <label class="field" for="mkDesc">Your pet</label>
+          <textarea
+            id="mkDesc"
+            rows="2"
+            maxlength="300"
+            placeholder="a sleepy blue owl with a red scarf"
+          ></textarea>
           <div class="go">
-            <button id="mkSave" type="button">Keep this pet</button
-            ><button id="mkAgain" type="button" class="ghost">
-              Draw again
-            </button>
+            <button id="mkGo" type="button">Draw it</button>
+          </div>
+          <p id="mkNote" class="hint" role="status"></p>
+          <div id="mkResult" hidden>
+            <div class="grid" id="mkMoods"></div>
+            <label class="field" for="mkName">Name</label>
+            <input id="mkName" maxlength="40" autocomplete="off" />
+            <div class="go">
+              <button id="mkSave" type="button">Keep this pet</button
+              ><button id="mkAgain" type="button" class="ghost">
+                Draw again
+              </button>
+            </div>
           </div>
         </div>
       </section>
       <h2>Alerts</h2>
-      <div class="opts">
-        <label
-          ><input type="checkbox" id="optSpeech" /> The pet says so when a
-          session needs you, finishes a long task, or hits an error</label
-        >
-        <label
-          ><input type="checkbox" id="optWaiting" /> Send a Windows notification
-          when Claude needs you</label
-        >
-        <label
-          ><input type="checkbox" id="optDone" />
-          <span
-            >Send a notification when a task of at least
-            <select
-              id="optMin"
-              aria-label="Shortest task to notify about, in minutes"
-            >
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="5">5</option>
-              <option value="10">10</option>
-            </select>
-            minutes finishes or fails</span
-          ></label
-        >
+      <div class="card">
+        <label class="row" for="optSpeech">
+          <span class="txt"
+            ><b>Speech bubbles</b
+            ><small
+              >The pet says so when a session needs you, finishes a long task,
+              or hits an error</small
+            ></span
+          >
+          <input type="checkbox" class="switch" id="optSpeech" />
+        </label>
+        <label class="row" for="optWaiting">
+          <span class="txt"
+            ><b>When Claude needs you</b
+            ><small>Send a Windows notification</small></span
+          >
+          <input type="checkbox" class="switch" id="optWaiting" />
+        </label>
+        <label class="row" for="optDone">
+          <span class="txt"
+            ><b>When a long task ends</b
+            ><small>Send a notification when it finishes or fails</small></span
+          >
+          <input type="checkbox" class="switch" id="optDone" />
+        </label>
+        <label class="row" for="optMin">
+          <span class="txt"
+            ><b>A long task is at least</b
+            ><small>For the notification above</small></span
+          >
+          <select id="optMin">
+            <option value="1">1 minute</option>
+            <option value="2">2 minutes</option>
+            <option value="5">5 minutes</option>
+            <option value="10">10 minutes</option>
+          </select>
+        </label>
       </div>
-      <p id="alertNote" class="foot" style="margin-top: 6px" role="status"></p>
+      <p id="alertNote" class="note" role="status"></p>
       <h2>Sleep</h2>
-      <div class="opts">
-        <label
-          ><span
-            >Fall asleep after
-            <select
-              id="optSleep"
-              aria-label="Minutes without activity before the pet falls asleep"
-            >
-              <option value="2">2</option>
-              <option value="5">5</option>
-              <option value="10">10</option>
-              <option value="15">15</option>
-              <option value="30">30</option>
-              <option value="60">60</option>
-            </select>
-            minutes with no Claude Code activity</span
-          ></label
-        >
+      <div class="card">
+        <label class="row" for="optSleep">
+          <span class="txt"
+            ><b>Fall asleep after</b
+            ><small>With no Claude Code activity</small></span
+          >
+          <select id="optSleep">
+            <option value="2">2 minutes</option>
+            <option value="5">5 minutes</option>
+            <option value="10">10 minutes</option>
+            <option value="15">15 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="60">1 hour</option>
+          </select>
+        </label>
       </div>
-      <h2>What it shows</h2>
-      <div class="grid" id="states"></div>
-      <p class="foot">
-        It learns what Claude is doing from the <code>desk-pet-feed</code> mod,
-        which writes one small file per Claude Code session to
-        <code>~/.claude/pets/sessions</code>. Your own pets go in
-        <code>~/.claude/pets/packs</code>, one folder each: a pet made here or
-        with the <code>make-pet</code> skill, an Aseprite sprite-sheet export,
-        or a Shimeji folder of <code>shime1.png</code>,
-        <code>shime2.png</code> and so on. Drag the pet anywhere and it drops to
-        the bottom of the screen; click it for a session list, right-click for
-        options, or press Alt+Shift+P to hide and show it.
-      </p>
-      <h2>Get the mod</h2>
-      <p class="hint">
-        Install <code>desk-pet-feed</code> once, from a Claude Code terminal:
-        <code>/plugin install desk-pet-feed --marketplace jdias95/desk-pet</code
-        >. In the desktop app, click + next to the prompt box, then Plugins, add
-        the marketplace <code>jdias95/desk-pet</code> and add the plugin. Its
-        source, and this app's, is at
-        <a
-          href="https://github.com/jdias95/desk-pet"
-          target="_blank"
-          rel="noopener"
-          >github.com/jdias95/desk-pet</a
-        >.
-      </p>
+      <h2>Moods</h2>
+      <div class="card pad">
+        <p class="hint">Pick one to see it at the top of this window.</p>
+        <div class="grid" id="states"></div>
+      </div>
+      <h2>About</h2>
+      <div class="card pad">
+        <p class="foot">
+          Drag the pet anywhere and it drops to the bottom of the screen; click
+          it for a session list, right-click for options, or press Alt+Shift+P
+          to hide and show it.
+        </p>
+        <p class="foot">
+          It learns what Claude is doing from the
+          <code>desk-pet-feed</code> mod, which writes one small file per Claude
+          Code session to <code>~/.claude/pets/sessions</code>. Install it once,
+          from a Claude Code terminal:
+          <code
+            >/plugin install desk-pet-feed --marketplace jdias95/desk-pet</code
+          >. In the desktop app, click + next to the prompt box, then Plugins,
+          add the marketplace <code>jdias95/desk-pet</code> and add the plugin.
+        </p>
+        <p class="foot">
+          Your own pets go in <code>~/.claude/pets/packs</code>, one folder
+          each: a pet made here or with the <code>make-pet</code> skill, an
+          Aseprite sprite-sheet export, or a Shimeji folder of
+          <code>shime1.png</code>, <code>shime2.png</code> and so on. Source:
+          <a
+            href="https://github.com/jdias95/desk-pet"
+            target="_blank"
+            rel="noopener"
+            >github.com/jdias95/desk-pet</a
+          >.
+        </p>
+      </div>
     </main>
     <div id="float">
       <div id="bubble" data-hit hidden>
@@ -682,7 +753,19 @@
           width: 240,
           height: 230,
         };
-        const SETTINGS = { width: 520, height: 760 };
+        // The settings window. With the overlay permission it drops the title
+        // bar and its buttons (on Windows only frame: false does), and the page's
+        // own header drags it; without it the window keeps the system's frame.
+        const SETTINGS = {
+          width: 600,
+          height: 760,
+          minWidth: 440,
+          minHeight: 480,
+        };
+        const settingsWindow = (frameless) =>
+          frameless
+            ? { ...SETTINGS, frame: false, dragHeight: 0, resizable: true }
+            : SETTINGS;
         const SESSIONS = "~/.claude/pets/sessions";
         const PACKS = "~/.claude/pets/packs";
         const SHORTCUT = "Alt+Shift+P";
@@ -2081,6 +2164,7 @@ settings after adding or changing a pack.
           };
           const st = await desktop.permissions.state().catch(() => null);
           if (st) render(st);
+          fitWindow(desktop, st?.overlay === "granted");
           setAppIcon(desktop);
           if (st?.["full-access"] === "granted") enablePackTools(desktop);
           if (st?.["full-access"] === "granted")
@@ -2116,6 +2200,41 @@ settings after adding or changing a pack.
               note.textContent = `Could not start floating: ${e.message}`;
             }
           };
+        }
+
+        // A new published version takes the overlay style off but can leave the
+        // window at the floating pet's size, so the settings open tiny: grow it
+        // back, and drop the title bar when the overlay permission allows.
+        async function fitWindow(desktop, frameless) {
+          const win = desktop.window;
+          const got = await win.getOptions?.().catch(() => null);
+          // A window that cannot take the options keeps reloading into this,
+          // so it is tried at most once a minute.
+          const tried = Number(store.get("framelessTry")) || 0;
+          if (
+            frameless &&
+            got &&
+            got.applied?.frame !== false &&
+            Date.now() - tried > 60000
+          ) {
+            store.set("framelessTry", Date.now());
+            const r = await win
+              .setOptions(settingsWindow(true))
+              .catch(() => null);
+            if (r?.reloading) return;
+          }
+          const b = await win.getBounds?.().catch(() => null);
+          if (
+            b &&
+            (b.width < SETTINGS.minWidth || b.height < SETTINGS.minHeight)
+          )
+            await win
+              .place({
+                anchor: "center",
+                width: SETTINGS.width,
+                height: SETTINGS.height,
+              })
+              .catch((e) => console.warn(`Window: ${e.message}`));
         }
 
         async function enablePackTools(desktop) {
@@ -2837,7 +2956,7 @@ Answer with the JSON alone.`;
           };
           const toSettings = () =>
             win
-              .setOptions(SETTINGS)
+              .setOptions(settingsWindow(perms.overlay === "granted"))
               .catch((e) => console.warn(`Settings: ${e.message}`));
           const corner = () => {
             pos.x = span().hi - 24;
