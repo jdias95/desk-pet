@@ -2015,12 +2015,14 @@ settings after adding or changing a pack.
         }
 
         // ---------- The roster: built-in pets, then packs; the choice is remembered ----------
-        const roster = { pets: BUILT_IN.map(bakeBuiltIn), problems: [] };
+        // Built-in pets are baked once: a reload only reads the packs again.
+        const BAKED = BUILT_IN.map(bakeBuiltIn);
+        const roster = { pets: [...BAKED], problems: [] };
         const chosen = () =>
           roster.pets.find((p) => p.id === store.get("pet")) ?? roster.pets[0];
         async function refreshPacks(desktop) {
           const { packs, problems } = await loadPacks(desktop);
-          roster.pets = [...BUILT_IN.map(bakeBuiltIn), ...packs];
+          roster.pets = [...BAKED, ...packs];
           roster.problems = problems;
         }
 
