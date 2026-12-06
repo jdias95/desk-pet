@@ -2,13 +2,31 @@
 
 A pixel pet that floats on the desktop and shows what Claude Code is doing.
 
-- `app/index.html`: the Desk Pet app, published as an artifact and installed from the Claude desktop app.
-- `desk-pet-feed/`: the Claude Code mod that writes each session's activity to `~/.claude/pets/sessions/<id>.json`, and the `make-pet` skill.
-- `tests/`: the app's tests, which run its page script in Node, and the check that the make-pet checker agrees with the app.
+![The five built-in pets in each of their moods](docs/moods.png)
+
+## What the pet shows
+
+The pet takes the mood of the most urgent of your Claude Code sessions:
+
+| Mood    | When                                                 |
+| ------- | ---------------------------------------------------- |
+| Working | Claude is busy                                       |
+| Waiting | Claude needs a permission or an answer from you      |
+| Done    | A turn just finished                                 |
+| Oops    | A turn hit an error                                  |
+| Idle    | Nothing is running, so the pet wanders about         |
+| Asleep  | Nothing has happened for a while (15 min by default) |
+
+Drag the pet anywhere and it drops to the bottom of the screen. Click it for a list of sessions, right-click for options, or press Alt+Shift+P to hide and show it.
+
+## Requirements
+
+- The Claude desktop app, which installs the pet as an app of its own.
+- Claude Code, with plugins, for the mod that reports each session.
 
 ## Install
 
-Desk Pet has two parts: the mod, which tells it what Claude Code is doing, and the app, which floats on your desktop.
+Desk Pet has two parts: the mod, which tells the pet what Claude Code is doing, and the app, which floats on your desktop.
 
 ### 1. The mod
 
@@ -18,66 +36,71 @@ At the prompt of a Claude Code terminal session:
 /plugin install desk-pet-feed --marketplace jdias95/desk-pet
 ```
 
-Answer `y` to add the marketplace, then press Enter for the user scope, so every session reports to the pet. From a shell instead:
+Answer `y` to add the marketplace, then press Enter for the user scope, so every session reports to the pet. To do it from a shell instead:
 
 ```
 claude plugin install desk-pet-feed --marketplace jdias95/desk-pet
 ```
 
-In the Claude desktop app, where `/plugin` does not run: click + next to the prompt box, then Plugins, Add marketplace with `jdias95/desk-pet`, then Add plugin.
-
-The mod also brings the `make-pet` skill: ask Claude Code to make you a desk pet.
+`/plugin` does not run in the Claude desktop app. There, click + next to the prompt box, choose Plugins, then Add marketplace with `jdias95/desk-pet`, then Add plugin.
 
 ### 2. The app
 
-The app reads the mod's files, which needs the desktop app's "full-access" permission. Claude grants that only to an artifact from your own organization, so publish your own copy:
+The app reads the mod's files, so it needs the desktop app's "full-access" permission. Claude grants that only to an artifact from your own organization, so publish your own copy:
 
 1. Download [`app/index.html`](app/index.html).
-2. In the Claude desktop app, attach it to a chat and ask: "Publish this file as an artifact called Desk Pet, with the desktop capability and the sample capability with images." Images let Make a pet draw from a picture you add; without them it draws from words alone.
-3. In the artifact's menu, choose Install as app. Open the app and press Start floating, then allow what it asks for.
+2. In the Claude desktop app, attach it to a chat and ask: "Publish this file as an artifact called Desk Pet, with the desktop capability and the sample capability with images." Images let Make a pet draw from a picture you add. Without them it draws from words alone.
+3. In the artifact's menu, choose Install as app. Open the app, press Start floating, and allow what it asks for.
 
 Each new version you publish asks for its permissions again, so press Start floating after an update.
 
-## Tests
+## Your own pets
+
+Make a pet in the app's settings, or ask Claude Code to make you a desk pet (the mod brings the `make-pet` skill). Either way the pet is saved in `~/.claude/pets/packs`, one folder per pet, and you choose it under Pet in the app's settings.
+
+That folder also takes Aseprite sprite-sheet exports and Shimeji folders. The app writes a README there that describes each form. Press Reload pets after adding or changing one.
+
+## What stays on your computer
+
+The mod writes one small file per session to `~/.claude/pets/sessions`. Each file holds the session's status, the tool it is running, its project folder's name, and the start of your latest prompt. Nothing in the mod sends these files anywhere. The app reads them and deletes each one a day after its session last wrote to it.
+
+Make a pet sends your description, and any picture you add, to Claude to draw the pet.
+
+## Troubleshooting
+
+- **The pet never changes mood.** Check that the mod is installed at the user scope. If a session cannot write its file, its status line starts with `desk pet: cannot share activity` and says why.
+- **The app says it cannot read your files.** It is a copy from outside your organization. Publish your own copy, as in step 2 above.
+- **The pet stopped after an update.** Open the app and press Start floating again.
+- **A pet you added is missing.** Press Reload pets. The settings list any pet that could not be loaded, and say why.
+
+## Uninstall
 
 ```
-npm test
-claude plugin test desk-pet-feed
+claude plugin uninstall desk-pet-feed
 ```
 
-The first runs the app's tests; the second runs the mod's, in Claude Code's own test kit.
+Then uninstall the Desk Pet app like any other app, and delete `~/.claude/pets` to remove the session files and your pets.
 
-## Seeing the pets
+## Development
 
-```
-npm run sheet -- [pet.json ...]
-```
+The repository holds three parts:
 
-Draws every mood of the built-in pets, and of any drawn-pet files named, into `sheet.png`: a quick look at a pet without opening the app.
+- `app/index.html`: the app.
+- `desk-pet-feed/`: the mod, plus the `make-pet` skill.
+- `tests/`: the app's tests, which run its page script in Node.
 
-## Formatting
+Run `npm install` once. After that:
 
-Prettier formats every file with its default style. Run `npm install` once, then:
+| Command                            | What it does                                                                                                |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `npm test`                         | Runs the app's tests                                                                                        |
+| `npm run coverage`                 | Runs them with a coverage report                                                                            |
+| `claude plugin test desk-pet-feed` | Runs the mod's tests, in Claude Code's own test kit                                                         |
+| `npm run lint`                     | Checks the code with ESLint                                                                                 |
+| `npm run format`                   | Formats every file with Prettier (`format:check` only lists them)                                           |
+| `npm run typecheck`                | Type-checks the mod (needs a copy of Claude Code's mod types first: see [types/README.md](types/README.md)) |
+| `npm run sheet -- [pet.json ...]`  | Draws every mood of the built-in pets, and of any pets named, into `sheet.png`                              |
 
-```
-npm run format
-npm run format:check
-```
+## License
 
-The first rewrites the files; the second only lists the ones that need it.
-
-## Linting
-
-```
-npm run lint
-```
-
-ESLint checks the app's script inside `app/index.html` (browser globals), the tests and the make-pet checker (Node globals), and the mod's TypeScript (typescript-eslint's strict rules). `eslint.config.mjs` holds the setup.
-
-## Type-checking
-
-```
-npm run typecheck
-```
-
-`tsconfig.json` checks the mod against Claude Code's mod API, a copy of which is in `types/` (its README says how to update it).
+MIT. See [LICENSE](LICENSE).
